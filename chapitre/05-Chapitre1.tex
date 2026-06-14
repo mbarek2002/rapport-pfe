@@ -1,0 +1,353 @@
+\chapter{CONTEXTE GÉNÉRAL}
+\begin{spacing}{1.0}
+\minitoc
+\thispagestyle{MyStyle}
+\end{spacing}
+\newpage
+
+\section{Introduction}
+Ce chapitre vise à offrir une compréhension globale du projet ainsi que de son environnement professionnel. Dans un premier temps, une présentation détaillée de l'organisme d'accueil, Sofrecom Tunisie, sera proposée afin de situer le cadre institutionnel et technique dans lequel le projet s'inscrit. Ensuite, nous préciserons le cadre du projet en exposant la problématique rencontrée par l'équipe Architecture et les objectifs de la solution \textbf{ArchiMaster}. Enfin, nous exposerons la méthodologie de travail adoptée, garantissant une exécution structurée et efficace du projet.
+
+\section{Contexte du stage}
+
+\subsection{Présentation de l'organisme d'accueil}
+
+Sofrecom, filiale du groupe Orange, est un cabinet international de conseil et d'ingénierie reconnu pour son expertise dans le domaine des télécommunications et de la transformation numérique. Forte d'une expérience de plus d'un siècle, l'entreprise s'appuie sur un savoir-faire diversifié et une présence mondiale lui permettant d'accompagner de nombreux opérateurs et institutions dans leurs projets technologiques et stratégiques.
+
+Le groupe Orange figure parmi les dix premiers opérateurs mondiaux, avec une structure solide et un réseau international d'experts. Quelques chiffres illustrent cette envergure :
+
+\begin{itemize}
+    \item[-] Plus de 30 nationalités représentées au sein du groupe.
+    \item[-] Plus de 100 ans d'expertise dans les télécommunications.
+    \item[-] Environ 2\,100 consultants et experts travaillant pour Sofrecom Groupe.
+    \item[-] Près de 154\,000 collaborateurs répartis dans le monde pour Orange Groupe.
+    \item[-] Une quinzaine de technocentres et laboratoires d'innovation (Orange Labs) à l'échelle internationale.
+\end{itemize}
+
+La figure \ref{fig:sofrecom_mondiale} illustre la présence mondiale de Sofrecom à travers ses différentes implantations géographiques.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.8\textwidth]{images/map_sofrecom.png}%
+    }
+    \caption{Sofrecom à l'échelle mondiale}%
+    \label{fig:sofrecom_mondiale}
+\end{figure}
+
+\subsection{Sofrecom Tunisie}
+
+Créée en novembre 2011, Sofrecom Tunisie constitue aujourd'hui l'une des filiales les plus importantes du groupe Sofrecom. Positionnée comme un centre d'excellence pour la région Afrique du Nord et Moyen-Orient, elle joue un rôle clé dans la synergie entre les différentes entités du groupe, favorisant ainsi le partage d'expertise et l'harmonisation des pratiques.
+
+Avec plus de 1\,200 ingénieurs et spécialistes, principalement orientés vers les métiers des télécommunications et du numérique, Sofrecom Tunisie s'impose comme un acteur stratégique de la transformation digitale. Elle accompagne ses clients, en France comme à l'international, dans la conception, la mise en œuvre et l'optimisation de solutions technologiques innovantes.
+
+L'organisation de Sofrecom repose sur quatre grandes entités complémentaires :
+
+\begin{itemize}
+    \item[-] \textbf{Orange Applications for Business (OAB)} : filiale d'Orange Business Services, dédiée à la conception de solutions numériques pour les entreprises à l'échelle mondiale ;
+    \item[-] \textbf{Division Orange France (C2S)} : principal pôle d'ingénierie logicielle rattaché à la Direction des Systèmes d'Information France (DSIF) ;
+    \item[-] \textbf{Orange Innovation Tunisia (OIT)} : structure intégrée au sein de Orange Labs Products \& Services, relevant du département Innovation, Marketing et Technologie ;
+    \item[-] \textbf{Pôle d'ingénierie, de conseil et de vente} : responsable des projets régionaux de Sofrecom SA et de l'accompagnement technique auprès des clients.
+\end{itemize}
+
+Le présent projet s'inscrit au sein de la division OIT, rattachée à Orange Innovation Lab, qui se consacre à la recherche et au développement de solutions innovantes au service des nouvelles technologies.
+
+\subsection{Département d'accueil}
+
+Le projet s'inscrit au sein du département Architecture, une entité dédiée à la conception et à la planification de solutions techniques innovantes. Ce département joue un rôle central dans la définition des architectures logicielles et la mise en place de stratégies technologiques alignées sur les besoins métier.
+
+Composé d'experts aux compétences variées, le département combine une vision stratégique et une maîtrise technique approfondie. Ses principales missions consistent à concevoir des solutions robustes, à accompagner les équipes de développement dans leurs choix technologiques et à garantir la cohérence globale des projets à l'échelle de l'organisation. La figure~\ref{fig:dept_architecture} présente la structure organisationnelle de ce département.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.8\textwidth]{images/innov-team.png}%
+    }
+    \caption{Structure organisationnelle du département Architecture}%
+    \label{fig:dept_architecture}
+\end{figure}
+
+\section{Présentation du projet}
+
+Cette section vise à représenter le cadre du projet ainsi que la problématique suivie de la solution proposée.
+
+\subsection{Cadre du projet}
+
+Ce projet s'intègre dans le cadre du projet de fin d'études dans le but de l'obtention du diplôme d'ingénieur en informatique de l'Institut Supérieur d'Informatique et de Multimédia de Sfax (ISIMS).
+
+Notre sujet, publié par l'actuel rapport, est intitulé \textbf{« ArchiMaster »}, proposé par l'organisme d'accueil \textbf{Sofrecom Tunisie} qui nous a accueillis tout au long des quatre mois du stage.
+
+\subsection{Problématique}
+
+L'architecte est le dépositaire d'une vision et d'une méthode qui transforme le besoin brut et l'idéalise en une solution pragmatique qui devient exploitable au quotidien.
+Cependant, concevoir une solution architecturale d'un système d'information demeure parfois une tâche complexe, puisqu'il faut avoir une compétence diverse dans différents domaines et une expertise pertinente, surtout pour un projet de taille.
+
+Nous touchons ici du doigt la principale complexité de ce métier : un architecte possédant un profil débutant doit avoir absolument de l'accompagnement et de l'assistance pour transmettre les connaissances et l'expérience requise dans le métier afin de s'assurer que l'ensemble des contraintes ont été vues et la vision est claire.
+
+Par ailleurs, l'assistance permanente qualifiée à l'architecte nécessite une haute disponibilité de ressources humaines et temporelles, ce qui entraîne parfois son absence.
+
+\subsection{Objectifs}
+
+Pour surmonter la problématique évoquée précédemment, l'équipe d'architecture cherche à mettre en place un processus d'assistance automatisée à la rédaction des Documents d'Architecture Technique (DAT).
+
+Contrairement à l'état actuel, où chaque architecte rédige manuellement son DAT en s'appuyant sur sa mémoire et des documents éparpillés, la solution consiste à centraliser les DATs validés dans une base de connaissances interrogeable par l'IA, puis à guider l'architecte section par section via un agent conversationnel intelligent.
+
+Dans ce contexte, \textbf{ArchiMaster} est un système d'assistance à la génération de documents d'architecture technique, renforcé par l'IA générative et la recherche augmentée (RAG). Ce projet consiste en la spécification, la conception et la réalisation d'une application devant satisfaire les objectifs suivants :
+
+\begin{itemize}
+    \item[-] La vision globale du projet est de \textbf{faciliter et automatiser la génération du DAT} en s'appuyant sur une base de connaissances constituée des DATs précédemment validés, et en guidant l'architecte de manière conversationnelle.
+
+    \item[-] Le module développé couvre \textbf{l'ingestion des documents de référence}, \textbf{la recherche augmentée} pour retrouver les normes pertinentes, \textbf{la génération assistée du DAT complet} avec ses diagrammes, et un \textbf{module d'évaluation} de la qualité des résultats.
+\end{itemize}
+
+\section{Étude et critique de l'existant}
+
+% \subsection{Contexte général}
+
+% Dans le contexte des projets IT, la production des livrables d'architecture, en particulier le \textbf{Document d'Architecture Technique (DAT)}, constitue une activité essentielle pour décrire la solution à mettre en œuvre, ses composants, ses flux et ses contraintes techniques. Toutefois, cette activité demeure complexe, notamment pour les architectes débutants, car elle exige à la fois une expertise technique, une bonne connaissance des standards de l'entreprise et une capacité à capitaliser sur les projets déjà réalisés.
+
+% Dans la pratique, plusieurs outils contribuent partiellement à cette tâche. Les plateformes de documentation collaborative permettent de centraliser l'information et de conserver les livrables existants. Les outils de modélisation facilitent la création des schémas d'architecture et des diagrammes techniques. De plus, certaines approches de recherche documentaire permettent de retrouver des projets similaires afin de réutiliser des éléments déjà validés.
+
+% \subsection{Limites de l'existant}
+
+% Dans sa version précédente, \textbf{ArchiMaster} s'inscrivait dans cette logique d'assistance partielle. La solution proposait principalement une aide à la création d'un nouveau projet à partir de projets similaires, une assistance à la génération de la matrice de flux, ainsi qu'une génération automatique du schéma d'architecture technique correspondant.
+
+% Cette première approche a permis de répondre à un besoin réel de capitalisation des connaissances et d'automatisation de certains livrables techniques. Néanmoins, elle reste limitée à des composants spécifiques du DAT et ne couvre pas la \textbf{création complète du document}. En outre, l'assistance proposée repose essentiellement sur des mécanismes de recherche et de recommandation, sans interaction conversationnelle continue avec l'utilisateur.
+
+
+% \subsection{Aperçu de l'existant}
+
+Une première version d'\textbf{ArchiMaster} a été développée dans un précédent projet de fin d'études au sein de Sofrecom Tunisie. Elle visait à assister les architectes IT dans certaines tâches de conception en s'appuyant sur un historique de projets et sur des mécanismes d'automatisation ciblés.
+
+À un niveau fonctionnel, cette solution permettait principalement de rechercher des projets similaires, d'assister la création de la matrice de flux réseau et de générer automatiquement un schéma d'architecture technique. Elle a ainsi constitué une première étape vers la capitalisation et la réutilisation des connaissances d'architecture.
+
+Néanmoins, son périmètre restait limité à quelques cas d'usage spécifiques et ne couvrait pas l'exploitation globale des \textbf{Documents d'Architecture Technique (DAT)}. Ces limites ont motivé l'évolution du projet vers une approche plus large, centrée sur l'analyse, l'extraction et l'interrogation intelligente de la documentation architecturale.
+
+
+% \section{Méthodologie de travail}
+
+% La gestion d'un projet ne se limite pas à la simple phase de développement, mais implique également l'adoption d'une méthode de travail structurée, favorisant la communication, la qualité du produit final et la capacité d'adaptation face aux changements. Dans cette perspective, nous avons choisi d'adopter une approche Agile, et plus particulièrement le cadre de travail Scrum, afin d'assurer un développement progressif, collaboratif et orienté sur la satisfaction des besoins utilisateurs.
+
+% \subsection{Choix de la méthodologie}
+
+% Les méthodes de gestion de projet se divisent généralement en deux grandes catégories :
+
+% \begin{itemize}
+%     \item[-] Les \textbf{méthodes classiques} (telles que le modèle en cascade ou la chaîne critique) : elles conviennent aux projets dont les exigences sont clairement définies dès le départ, mais offrent une flexibilité limitée face aux évolutions en cours de réalisation.
+%     \item[-] Les \textbf{méthodes agiles} (comme Scrum ou Kanban) : elles sont plus adaptées aux projets innovants et évolutifs, nécessitant une forte implication des utilisateurs et une adaptation continue aux retours du terrain.
+% \end{itemize}
+
+% Le tableau~\ref{tab:classique_vs_agile} met en évidence les différences essentielles entre ces deux approches de gestion de projet.
+
+% \begin{table}[!ht]
+% \centering
+% \caption{Comparaison entre les méthodes classiques et agiles}
+% \label{tab:classique_vs_agile}
+% \renewcommand{\arraystretch}{1.2}
+% \small
+% \begin{tabularx}{\textwidth}{|l|X|X|}
+% \hline
+% \textbf{Critère} & \textbf{Méthodes classiques} & \textbf{Méthodes agiles} \\
+% \hline
+% Type de projet &
+%     Adaptées aux projets bien définis, dont les besoins sont fixés dès le départ. &
+%     Idéales pour les projets évolutifs nécessitant innovation et adaptation continue. \\
+% \hline
+% Flexibilité &
+%     Faible capacité à intégrer des changements une fois la planification établie. &
+%     Grande réactivité face aux ajustements et aux retours des utilisateurs. \\
+% \hline
+% Cycle de vie &
+%     Processus linéaire et séquentiel (analyse, conception, développement, test). &
+%     Approche itérative favorisant des mises à jour progressives du produit. \\
+% \hline
+% Gestion de la qualité &
+%     Contrôles effectués en fin de projet, risquant de révéler tardivement les erreurs. &
+%     Suivi qualité continu grâce à des tests et validations régulières. \\
+% \hline
+% \end{tabularx}
+% \end{table}
+
+% Dans le cadre du projet ArchiMaster, dont l'objectif est de concevoir une solution intelligente d'assistance à la génération de livrables d'architecture, l'adoption d'une approche Agile s'est imposée comme une évidence. Cette méthodologie permet en effet une adaptation rapide aux évolutions des besoins, favorise l'implication des parties prenantes et assure une livraison continue de valeur ajoutée tout au long du projet.
+
+% \subsection{Approche Agile}
+
+% Dans le cadre de la gestion de projet, plusieurs méthodes de travail ont été développées afin d'assurer l'efficacité, la qualité et la maîtrise des livrables. Parmi ces approches, la méthode Agile occupe aujourd'hui une place centrale. Elle regroupe un ensemble de pratiques et de principes favorisant une organisation du travail flexible, collaborative et orientée vers la valeur ajoutée.
+
+% L'approche Agile se distingue par son fonctionnement en cycles itératifs et incrémentaux, permettant d'adapter en continu le produit aux retours des utilisateurs et à l'évolution des besoins. Elle encourage la communication constante entre les membres de l'équipe et les parties prenantes, garantissant ainsi une meilleure réactivité et une amélioration progressive du produit au fil des itérations.
+
+% Le Manifeste Agile repose sur quatre valeurs fondamentales qui constituent le socle de cette approche, illustrées dans la figure~\ref{fig:valeurs_agile}.
+
+% \begin{figure}[H]%
+%     \center%
+%     \setlength{\fboxsep}{5pt}%
+%     \setlength{\fboxrule}{0.5pt}%
+%     \fbox{
+%     \includegraphics[width=0.75\textwidth]{images/le_manifeste_agile.png}%
+%     }
+%     \caption{Valeurs Agile}%
+%     \label{fig:valeurs_agile}
+% \end{figure}
+
+% Le Manifeste Agile s'appuie sur douze principes fondamentaux qui guident la mise en œuvre concrète de cette approche. La figure~\ref{fig:principes_agilite} présente ces principes.
+
+% \begin{figure}[H]%
+%     \center%
+%     \setlength{\fboxsep}{5pt}%
+%     \setlength{\fboxrule}{0.5pt}%
+%     \fbox{
+%     \includegraphics[width=0.85\textwidth]{images/12-principes-agiles.png}%
+%     }
+%     \caption{Principes d'agilité}%
+%     \label{fig:principes_agilite}
+% \end{figure}
+
+% \subsection{Le framework Scrum}
+
+% Scrum est un cadre de travail Agile fondé sur des cycles courts appelés sprints, d'une durée variant généralement de une à quatre semaines. Il favorise une progression continue du projet grâce à des livraisons fréquentes de fonctionnalités opérationnelles. Ce cadre repose sur trois piliers essentiels :
+
+% \begin{itemize}
+%     \item[-] Le \textbf{backlog produit} : une liste ordonnée des fonctionnalités à développer, classées selon leur importance et leur valeur ajoutée ;
+%     \item[-] Les \textbf{cérémonies Scrum} : un ensemble de réunions régulières permettant d'assurer la coordination, le suivi et l'adaptation continue du travail ;
+%     \item[-] Des \textbf{rôles clairement définis} : chaque membre de l'équipe possède des responsabilités précises contribuant à la réussite du sprint.
+% \end{itemize}
+
+% Le fonctionnement global du framework Scrum est illustré dans la figure~\ref{fig:scrum_framework}.
+
+% \begin{figure}[H]%
+%     \center%
+%     \setlength{\fboxsep}{5pt}%
+%     \setlength{\fboxrule}{0.5pt}%
+%     \fbox{
+%     \includegraphics[width=0.8\textwidth]{images/scrum-framework.png}%
+%     }
+%     \caption{Le framework Scrum}%
+%     \label{fig:scrum_framework}
+% \end{figure}
+
+% \subsubsection*{Événements Scrum}
+
+% Le cadre Scrum s'articule autour de plusieurs événements clés favorisant la planification, la communication et l'amélioration continue :
+
+% \begin{itemize}
+%     \item[-] \textbf{Sprint Planning} : cette réunion marque le début du sprint. L'équipe y définit les objectifs à atteindre et planifie les tâches nécessaires pour y parvenir.
+%     \item[-] \textbf{Daily Scrum} : il s'agit d'une courte réunion quotidienne permettant à l'équipe de synchroniser ses actions, d'échanger sur l'avancement du travail et de lever rapidement les éventuels obstacles.
+%     \item[-] \textbf{Sprint Review} : à la fin du sprint, cette réunion permet de présenter les résultats obtenus aux parties prenantes, de recueillir leurs retours et d'ajuster les priorités pour la suite du projet.
+%     \item[-] \textbf{Sprint Retrospective} : cet événement offre à l'équipe l'occasion d'analyser son fonctionnement, d'identifier les points à améliorer et de définir des actions concrètes pour accroître son efficacité au sprint suivant.
+% \end{itemize}
+
+% \subsubsection*{Rôles Scrum}
+
+% Le framework Scrum repose sur une répartition claire des responsabilités au sein de l'équipe :
+
+% \begin{itemize}
+%     \item[-] \textbf{Product Owner} : il définit la vision du produit, fixe les priorités et s'assure que le travail réalisé apporte une réelle valeur aux utilisateurs.
+%     \item[-] \textbf{Scrum Master} : il veille au bon respect des principes Scrum, facilite la collaboration et aide l'équipe à surmonter les obstacles rencontrés.
+%     \item[-] \textbf{Équipe de développement} : elle est chargée de concevoir, développer et livrer les fonctionnalités prévues, en garantissant la qualité et la cohérence du produit.
+% \end{itemize}
+
+% Dans le cadre de notre projet, la répartition effective de ces rôles est la suivante :
+
+% \begin{itemize}
+%     \item[-] \textbf{Product Owner} : \textbf{Mme. Imene Ben Issa}.
+%     \item[-] \textbf{Scrum Master} : \textbf{M. Firas Abbes}.
+%     \item[-] \textbf{Équipe de développement} : \textbf{Iheb MBAREK}.
+% \end{itemize}
+
+% \subsection{Planification des sprints}
+
+% Afin de cadrer l'exécution du projet, la planification a été organisée en cinq sprints successifs. Le diagramme de Gantt de la figure~\ref{fig:gantt_sprints} synthétise la répartition temporelle des phases de travail, depuis le cadrage métier jusqu'à la conteneurisation et la finalisation.
+
+% \begin{figure}[H]
+%     \centering
+%     \begin{ganttchart}[
+%         hgrid,
+%         vgrid,
+%         x unit=0.8cm,
+%         y unit title=0.5cm,
+%         y unit chart=0.6cm,
+%         bar/.append style={fill=gray!30},
+%         bar height=0.6
+%     ]{1}{10}
+%         \gantttitle{Planification du projet ArchiMaster (5 sprints)}{10} \\
+%         \gantttitle{S1}{2}\gantttitle{S2}{2}\gantttitle{S3}{2}\gantttitle{S4}{2}\gantttitle{S5}{2} \\
+
+%         \ganttbar{Sprint 1 : Analyse métier et cadrage}{1}{2} \\
+%         \ganttbar{Sprint 2 : Benchmark extraction DAT}{3}{4} \\
+%         \ganttbar{Sprint 3 : Chatbot et pipeline RAG}{5}{6} \\
+%         \ganttbar{Sprint 4 : Authentification et interface}{7}{8} \\
+%         \ganttbar{Sprint 5 : Admin et conteneurisation}{9}{10}
+%     \end{ganttchart}
+%     \caption{Diagramme de Gantt de la planification des sprints}
+%     \label{fig:gantt_sprints}
+% \end{figure}
+
+% \section{Méthodologie de travail}
+
+% Afin d'assurer un suivi structuré et progressif du projet, nous avons adopté une approche \textbf{Agile}, plus précisément le framework \textbf{Scrum}. Ce choix s'explique par la nature évolutive du projet \textbf{ArchiMaster}, qui nécessitait une adaptation continue aux besoins, des échanges réguliers avec les parties prenantes et une livraison incrémentale des fonctionnalités.
+
+% \subsection{Choix de la méthodologie}
+% Contrairement aux approches classiques, souvent plus rigides, la méthode Agile permet d'intégrer plus facilement les ajustements en cours de projet. Elle favorise également la collaboration, la réactivité et l'amélioration continue. Dans ce contexte, \textbf{Scrum} a été retenu comme cadre de travail pour organiser le projet en sprints successifs.
+
+% \subsection{Organisation du projet}
+% Le projet a été conduit selon des sprints courts, chacun dédié à un objectif précis. La répartition des rôles retenue est la suivante :
+% \begin{itemize}
+%     \item[-] \textbf{Product Owner} : \textbf{Mme Imene Ben Issa} ;
+%     \item[-] \textbf{Scrum Master} : \textbf{M. Firas Abbes} ;
+%     \item[-] \textbf{Équipe de développement} : \textbf{Iheb MBAREK}.
+% \end{itemize}
+
+\section{Méthodologie de travail}
+
+Dans le cadre du projet \textbf{ArchiMaster}, une approche \textbf{Agile} fondée sur le framework \textbf{Scrum} a été adoptée afin d'assurer une conduite de projet itérative, progressive et adaptable. Scrum est un cadre de travail qui organise le développement en cycles courts appelés \textit{sprints}, permettant de planifier, réaliser et évaluer régulièrement les fonctionnalités produites.
+
+Le framework Scrum repose sur trois rôles principaux. Le \textbf{Product Owner} est chargé de porter la vision du produit et de prioriser les besoins. Le \textbf{Scrum Master} veille au bon déroulement du processus Scrum et facilite la coordination de l'équipe. L'\textbf{équipe de développement} assure quant à elle la conception et la réalisation des fonctionnalités prévues dans chaque sprint.
+
+Dans le cadre de ce projet, la répartition des rôles Scrum a été organisée comme suit :
+
+\begin{itemize}
+    \item[-] \textbf{Product Owner} : \textbf{Mme Imene Ben Issa} ;
+    \item[-] \textbf{Scrum Master} : \textbf{M. Firas Abbes} ;
+    \item[-] \textbf{Équipe de développement} : \textbf{Iheb Mbarek}.
+\end{itemize}
+
+L'organisation du travail a ensuite été structurée en plusieurs sprints successifs, chacun consacré à un objectif précis du projet.
+
+\subsection{Planification des sprints}
+La réalisation du projet a été organisée en cinq sprints successifs, allant de l'analyse métier jusqu'à la conteneurisation et à la finalisation. La figure~\ref{fig:gantt_sprints} présente la planification générale des travaux.
+
+\begin{figure}[H]
+    \centering
+    \begin{ganttchart}[
+        hgrid,
+        vgrid,
+        x unit=0.8cm,
+        y unit title=0.5cm,
+        y unit chart=0.8cm,
+        bar/.append style={fill=gray!30},
+        bar label font=\small,
+        bar height=0.6
+    ]{1}{10}
+        \gantttitle{Planification du projet ArchiMaster (5 sprints)}{10} \\
+        \gantttitle{S1}{2}\gantttitle{S2}{2}\gantttitle{S3}{2}\gantttitle{S4}{2}\gantttitle{S5}{2} \\
+
+            \ganttbar{Sprint 1 : Analyse et cadrage}{1}{2} \\
+            \ganttbar{Sprint 2 : Benchmark extraction DAT}{3}{4} \\
+            \ganttbar{Sprint 3 : Pipeline RAG}{5}{6} \\
+            \ganttbar{Sprint 4 : Architecture multi-agents}{7}{8} \\
+            \ganttbar{Sprint 5 : Auth, admin et conteneurisation}{9}{10}
+
+    \end{ganttchart}
+    \caption{Diagramme de Gantt de la planification des sprints}
+    \label{fig:gantt_sprints}
+\end{figure}
+
+
+\section{Conclusion}
+Ce chapitre a permis de présenter le cadre général du projet, son contexte, ses objectifs, ainsi que la solution \textbf{ArchiMaster} et la méthodologie Agile Scrum retenue. Il constitue ainsi la base de référence pour la suite du mémoire.
+
+Le chapitre suivant sera consacré à l'étude préliminaire et à la justification des principaux choix technologiques.

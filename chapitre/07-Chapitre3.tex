@@ -1,0 +1,285 @@
+\chapter{ANALYSE ET SPÉCIFICATION DES BESOINS}
+\begin{spacing}{1.2}
+\minitoc
+\thispagestyle{MyStyle}
+\end{spacing}
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase d'analyse et de spécification des besoins constitue une étape déterminante pour garantir la qualité de l'étude menée et assurer le succès du projet. Elle permet de formaliser le fonctionnement du système en dégageant son comportement métier, et de s'assurer que la solution développée répond effectivement aux attentes des utilisateurs.
+
+Dans ce contexte, nous consacrons ce chapitre à l'expression des besoins fonctionnels et non fonctionnels du système, à la présentation des diagrammes de cas d'utilisation global et raffinés, ainsi qu'à l'élaboration du Backlog Produit. Ce dernier permet d'organiser et de prioriser les fonctionnalités à développer selon une planification structurée en sprints.
+
+\section{Expression des besoins}
+Cette section expose les bases du recueil des besoins du système. Afin de clarifier ce que les acteurs attendent de l'application, nous formalisons les besoins fonctionnels ainsi que les besoins non fonctionnels.
+
+\subsection{Identification des acteurs}
+
+Un acteur est une entité externe au système, en interaction directe avec lui, capable de prendre des décisions et d'effectuer des actions. On distingue deux catégories : l'acteur primaire, qui interroge le système pour répondre à ses propres besoins, et l'acteur secondaire, que le système sollicite pour accomplir certaines tâches.
+
+Dans le cadre du projet ArchiMaster, un seul type d'acteur principal a été identifié, dont le rôle et les permissions sont définis comme suit :
+
+\begin{itemize}
+    \item[-] \textbf{Membre de l'équipe d'un projet IT} (Administrateur ou Architecte) : il s'agit de l'acteur primaire principal du système. Il bénéficie de l'ensemble des services proposés par l'application, avec des permissions adaptées à son rôle au sein du projet.
+\end{itemize}
+
+\subsection{Besoins fonctionnels}
+
+En termes de fonctionnalités, les besoins fonctionnels correspondent aux principales actions que l’application doit mettre à la disposition de ses utilisateurs. Dans ce cadre, notre système doit répondre à un ensemble de besoins que nous distinguons selon les acteurs suivants :
+
+
+\begin{itemize}
+    \item[-] \textbf{L’application doit permettre à l’administrateur de :}
+    \begin{itemize}
+        \item[-] s’authentifier pour accéder à l’application ;
+        \item[-] gérer les utilisateurs et leurs droits d’accès ;
+        \item[-] superviser l’utilisation de l’application ;
+        \item[-] gérer les documents disponibles dans la plateforme ;
+        \item[-] contrôler le bon fonctionnement global du système.
+    \end{itemize}
+
+    \item[-] \textbf{L’application doit permettre à l’utilisateur de :}
+    \begin{itemize}
+        \item[-] s’inscrire et se connecter à l’application ;
+        \item[-] consulter le chatbot ;
+        \item[-] rechercher des informations ;
+        \item[-] rédiger et mettre à jour des documents d'architecture technique ;
+        \item[-] exploiter les outils mis à sa disposition.
+    \end{itemize}
+\end{itemize}
+
+
+\subsection{Besoins non fonctionnels}
+Ces besoins non fonctionnels désignent les contraintes à prendre en compte afin de mettre en \oe{}uvre une solution garantissant la satisfaction des attentes de l'utilisateur. Notre système doit répondre à ces exigences techniques sans compromettre les objectifs métier :
+
+\renewcommand{\labelitemi}{$\bullet$}
+
+\begin{itemize}
+    \item[-] \textbf{Extensibilité} : notre système doit être évolutif sans modification de l'architecture de base, afin d'intégrer de nouveaux composants. D'ailleurs, le module développé n'est qu'une partie de la vision globale du projet.
+    \item[-] \textbf{Convivialité} : la manipulation de l'application doit être simple, avec des étapes claires, et utilisable même par des non-experts.
+    \item[-] \textbf{Sécurité} : le système doit garantir la confidentialité des données et protéger les documents d'architecture technique du projet.
+\end{itemize}
+
+\section{Analyse des cas d'utilisation}
+Le diagramme de cas d'utilisation permet de comprendre l'interaction entre le système et ses acteurs. Nous présentons d'abord les cas d'utilisation généraux, puis nous détaillons les principaux cas d'utilisation.
+
+\section{Diagramme de cas d'utilisation général}
+La figure~\ref{fig:use_case_general} présente le diagramme de cas d'utilisation général, illustrant les principales fonctionnalités du système et les interactions entre ses acteurs. Dans notre système, deux acteurs principaux interviennent : l'utilisateur et l'administrateur. Ce dernier hérite des fonctionnalités de l'utilisateur et possède en plus des droits d'administration.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.5\textwidth,height=8cm]{images/use_case_general.png}%
+    }
+    \caption{Diagramme de cas d'utilisation général}%
+    \label{fig:use_case_general}
+\end{figure}
+
+L'utilisateur peut gérer son compte, s'authentifier, interagir avec l'agent d'architecture et rechercher dans la base documentaire via le mécanisme RAG. L'administrateur assure la gestion des utilisateurs et des accès, la supervision des ressources et des coûts, ainsi que l'administration de la base de connaissances.
+
+% @startuml
+% left to right direction
+% skinparam packageStyle rectangle
+
+% actor "Utilisateur (Architecte)" as User
+% actor "Administrateur" as Admin
+
+% Admin -|> User : << hérite de >>
+
+% package "ArchiMaster - Système Global" {
+%   usecase "Gérer son compte & S'authentifier" as UC_Auth
+%   usecase "Interagir avec l'Agent d'Architecture" as UC_Agent
+%   usecase "Rechercher dans la base documentaire (RAG)" as UC_RAG
+  
+%   usecase "Gérer les accès et utilisateurs (RBAC)" as UC_RBAC
+%   usecase "Gérer les ressources et coûts (FinOps)" as UC_FinOps
+%   usecase "Administrer la Base de Connaissances" as UC_KB
+% }
+
+% User ---> UC_Auth
+% User ---> UC_Agent
+% User ---> UC_RAG
+
+% Admin ---> UC_RBAC
+% Admin ---> UC_FinOps
+% Admin ---> UC_KB
+% @enduml
+
+
+\subsection{Diagrammes des cas d'utilisation raffinés}
+Après une présentation des différents cas d’utilisation de manière générale, nous procédons maintenant au raffinement des fonctionnalités afin de mieux comprendre les différentes capacités offertes par notre système.
+
+
+\subsubsection{Diagramme des cas d'utilisation de l'espace utilisateur et de l'agent IA}
+La figure~\ref{fig:use_case_user} présente le diagramme de cas d'utilisation raffiné de l'espace utilisateur et de l'agent IA. L'utilisateur peut gérer ses sessions de travail, consulter sa consommation et interagir avec l'agent intelligent selon ses besoins.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.75\textwidth,height=6cm]{images/use_case_user.png}%
+    }
+    \caption{Diagramme de cas d'utilisation de l'espace utilisateur et de l'agent IA}%
+    \label{fig:use_case_user}
+\end{figure}
+
+En effet, l’utilisateur peut demander la rédaction d'un DAT, mettre à jour une section d’un document existant ou encore poser une question technique. Certaines de ces fonctionnalités s’appuient sur un mécanisme de recherche hybride avec reranking afin de fournir des réponses plus pertinentes. L’utilisateur peut également utiliser des outils complémentaires, tels que la génération de diagrammes ou l’exportation d’un document formaté.
+
+
+% @startuml
+% left to right direction
+% skinparam packageStyle rectangle
+
+% actor "Utilisateur (Architecte)" as User
+
+% package "Espace Utilisateur - Interaction & Ingénierie" {
+%   usecase "Consulter sa propre consommation (Budget)" as UC_MyBudget
+%   usecase "Gérer ses sessions de travail (Chat)" as UC_Sessions
+  
+%   usecase "Demander la rédaction d'un DAT" as UC_DraftDAT
+%   usecase "Mettre à jour une section (ex: Matrice de flux)" as UC_UpdateDAT
+%   usecase "Poser une question technique" as UC_Ask
+  
+%   usecase "Générer un diagramme (PlantUML vers Image)" as UC_Tools_Diagram
+%   usecase "Exporter un document formaté (.docx)" as UC_Tools_Export
+%   usecase "Recherche Hybride + Reranking" as UC_System_Search
+% }
+
+% User --> UC_Sessions
+% User --> UC_MyBudget
+% User --> UC_DraftDAT
+% User --> UC_UpdateDAT
+% User --> UC_Ask
+
+% UC_Sessions <.. UC_DraftDAT : <<extends>>
+% UC_Sessions <.. UC_UpdateDAT : <<extends>>
+% UC_Sessions <.. UC_Ask : <<extends>>
+
+% UC_DraftDAT ..> UC_Tools_Diagram : <<includes>> (via MCP Tool)
+% UC_DraftDAT ..> UC_Tools_Export : <<includes>> (via MCP Tool)
+
+% UC_Ask ..> UC_System_Search : <<includes>>
+% UC_UpdateDAT ..> UC_System_Search : <<includes>>
+% @enduml
+
+
+\subsubsection{Diagramme des cas d'utilisation de Administration et FinOps}
+La figure suivante présente le diagramme de cas d’utilisation raffiné relatif à l’administration et au FinOps. L’administrateur peut gérer les inscriptions en attente, activer ou désactiver un compte et définir les rôles métiers des utilisateurs. Il peut également allouer un budget mensuel lié à l’utilisation des ressources et suivre la consommation globale de la plateforme.
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.75\textwidth,height=7cm]{images/use_case_admin.png}%
+    }
+    \caption{Diagramme de cas d'utilisation de l'administration et du FinOps}%
+    \label{fig:use_case_admin}
+\end{figure}
+
+En outre, l’administrateur intervient dans la gestion de la base de connaissances. Il peut importer de nouveaux documents d’architecture technique, lancer leur traitement afin de générer les embeddings et les graphes nécessaires, puis évaluer la qualité du mécanisme RAG. Ces fonctionnalités permettent d’assurer le bon fonctionnement du système ainsi qu’une meilleure qualité des résultats fournis aux utilisateurs.
+
+
+% @startuml
+% left to right direction
+% skinparam packageStyle rectangle
+
+% actor "Administrateur" as Admin
+
+% package "Back-Office Administration" {
+  
+%   ' Pole RBAC
+%   usecase "Approuver les inscriptions en attente" as UC_Approve
+%   usecase "Activer/Désactiver un compte" as UC_BlockUser
+%   usecase "Définir les rôles métiers" as UC_Roles
+  
+%   ' Pole FINOPS
+%   usecase "Allouer un budget LLM mensuel" as UC_SetBudget
+%   usecase "Monitorer la consommation globale (Tenant)" as UC_Dashboard
+%   usecase "Bloquer l'accès pour dépassement de budget (Budget Guard)" as UC_CostLimit
+  
+%   ' Pole RAG & DATA
+%   usecase "Uploader de nouveaux DAT (Ingestion)" as UC_Upload
+%   usecase "Générer les embeddings et graphes" as UC_Process
+%   usecase "Évaluer la qualité du RAG" as UC_Evaluate
+% }
+
+% Admin --> UC_Approve
+% Admin --> UC_BlockUser
+% Admin --> UC_Roles
+
+% Admin --> UC_SetBudget
+% Admin --> UC_Dashboard
+
+% Admin --> UC_Upload
+% Admin --> UC_Evaluate
+
+% UC_Dashboard <.. UC_CostLimit : <<extends>>
+% UC_Upload ..> UC_Process : <<includes>> (via Tâches Asynchrones)
+% @enduml
+
+% \section{Planification des sprints}
+% La mise en œuvre de la solution a été organisée selon une logique incrémentale en cinq sprints successifs, chacun couvrant un objectif fonctionnel précis : cadrage métier, extraction documentaire, intelligence conversationnelle, interface utilisateur et administration. La figure~\ref{fig:gantt_sprints}, présentée dans le chapitre méthodologique, synthétise cette planification temporelle.
+
+\section{Backlog Produit}
+Le Backlog Produit constitue l'outil central de la gestion Agile. Il regroupe l'ensemble des fonctionnalités attendues du système, formalisées sous forme de \textit{user stories}, organisées par priorité et réparties en sprints. Le tableau~\ref{tab:backlog_produit} présente le Backlog Produit du projet ArchiMaster.
+
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{0.6cm}|p{4.0cm}|p{1.2cm}|p{8.0cm}|}
+\caption{Backlog Produit} \label{tab:backlog_produit} \\
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{ID tâche} & \textbf{Tâche technique} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- Suite} \\
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{ID tâche} & \textbf{Tâche technique} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+
+1 & Assistance à la rédaction de DAT & 1.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux être assisté pour rédiger un DAT complet et structuré. \\ \hline
+
+2 & Mise à jour d'un document existant & 2.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux mettre à jour une section d'un DAT existant afin de le faire évoluer. \\ \hline
+
+3 & Questions techniques et recherche contextuelle & 3.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux poser une question technique et obtenir une réponse contextuelle basée sur les DAT existants. \\ \hline
+
+4 & Génération de diagrammes d'architecture & 4.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux générer un diagramme PlantUML correspondant à une architecture technique. \\ \hline
+
+5 & Export et formatage des livrables & 5.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux exporter un document formaté (.docx) prêt à l'emploi. \\ \hline
+
+6 & Gestion des sessions de travail & 6.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux gérer mes sessions de travail et retrouver l'historique de mes échanges. \\ \hline
+
+7 & Gestion des identités et des accès & 7.1 & En tant qu'un utilisateur, je dois m'authentifier avant d'accéder à l'application. \\ \hline
+
+8 & Gestion des comptes utilisateurs & 8.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux gérer mon compte et mettre à jour mes informations personnelles. \\ \hline
+
+9 & Suivi de la consommation & 9.1 & En tant qu'un utilisateur, ayant le rôle d'un architecte ou un administrateur, je peux consulter ma consommation afin de suivre mon budget d'utilisation. \\ \hline
+
+% 10 & Approbation des inscriptions & 10.1 & En tant qu'un utilisateur, ayant le rôle d'un administrateur, je peux approuver ou rejeter les inscriptions en attente afin de contrôler l'accès au système. \\ \hline
+
+11 & Gestion des accès utilisateurs & 11.1 & En tant qu'un utilisateur, ayant le rôle d'un administrateur, je peux activer ou désactiver un compte et définir les rôles métiers. \\ \hline
+
+12 & Allocation et monitoring FinOps & 12.1 & En tant qu'un utilisateur, ayant le rôle d'un administrateur, je peux allouer un budget LLM mensuel et monitorer la consommation globale des ressources. \\ \hline
+
+13 & Gestion de la base de connaissances & 13.1 & En tant qu'un utilisateur, ayant le rôle d'un administrateur, je peux importer de nouveaux DAT et lancer la génération des embeddings et graphes de connaissances. \\ \hline
+
+14 & Évaluation de la qualité du RAG & 14.1 & En tant qu'un utilisateur, ayant le rôle d'un administrateur, je peux évaluer la qualité du système RAG afin de garantir la pertinence des réponses. \\ \hline
+
+15 & Déploiement conteneurisé & 15.1 & En tant qu'un administrateur, je peux déployer l'application conteneurisée avec Docker afin de simplifier la mise en production. \\ \hline
+
+\end{longtable}
+\normalsize
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Dans ce chapitre, nous avons défini les bases fonctionnelles du projet ArchiMaster à travers l'expression des besoins, l'identification des acteurs, la formalisation des cas d'utilisation et l'élaboration du Backlog Produit. Cette démarche a permis de clarifier le périmètre de la solution et de traduire les besoins métier en fonctionnalités structurées et priorisées.
+
+Ces éléments constituent une base de référence pour la phase de réalisation. Le chapitre suivant est consacré à l'implémentation de la solution et aux résultats obtenus au fil des sprints.

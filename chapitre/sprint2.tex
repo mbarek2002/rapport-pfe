@@ -1,0 +1,161 @@
+\section[Sprint 2 : Benchmark extraction DAT]{Sprint 2 : Benchmark et sélection de l'extraction DAT}
+
+% \section{Sprint 2 — Choix de la solution d'extraction documentaire pour les documents d'architecture technique}
+% \section{Sprint 2 — Benchmark et sélection de la solution d'extraction documentaire pour les documents d'architecture technique}
+
+\subsection{Objectif du sprint}
+L'objectif de ce sprint était de sélectionner une solution d'extraction documentaire adaptée au traitement des \textbf{Documents d'Architecture Technique (DAT)} produits par les architectes techniques IT. Ces documents constituent des livrables essentiels dans le cadre des projets d'architecture, car ils centralisent des informations critiques relatives aux choix techniques, aux composants, aux flux, aux contraintes et aux recommandations d'implémentation.
+
+Dans le contexte du projet, ces documents devaient être intégrés dans un pipeline de traitement documentaire en vue d'une exploitation dans un système \textbf{RAG}. Par conséquent, la phase d'extraction ne pouvait pas se limiter à une simple conversion du PDF en texte brut. Elle devait préserver autant que possible la structure logique et la richesse informationnelle du document, afin de permettre ensuite une ingestion fiable, une segmentation pertinente et un \textit{retrieval} contextuel.
+
+Ce sprint avait donc pour objectifs spécifiques :
+\begin{itemize}
+    \item[-] d'analyser la nature et les caractéristiques des DAT du projet ;
+    \item[-] d'identifier les difficultés liées à leur extraction ;
+    \item[-] d'étudier un benchmark publié comparant plusieurs solutions d'extraction documentaire ;
+    \item[-] d'interpréter les résultats de cette comparaison au regard des besoins du projet ;
+    \item[-] de retenir l'outil le plus approprié pour la suite du projet ;
+    \item[-] d'adopter un format standard de représentation documentaire.
+\end{itemize}
+
+\subsection{Importance des documents traités}
+Les documents manipulés dans ce projet sont des \textbf{Documents d'Architecture Technique (DAT)}, c'est-à-dire des livrables produits par les architectes IT pour formaliser la conception d'une solution ou d'un système d'information.
+
+Ces documents se caractérisent par une forte valeur métier et technique, une structure généralement longue et détaillée, ainsi que par la combinaison de contenus variés tels que du texte, des sections hiérarchisées, des listes, des tableaux, des captures d'écran, des schémas d'architecture et des diagrammes techniques.
+
+Cette richesse documentaire constitue une difficulté majeure pour l'extraction automatique, car toute perte de structure ou d'information peut altérer la compréhension du document et réduire la qualité des traitements réalisés par la suite.
+
+\subsection{Sprint backlog}
+Le sprint backlog associé à ce sprint a été structuré autour de l'analyse des DAT, de l'étude d'un benchmark publié de solutions d'extraction documentaire et de la sélection de l'outil le plus adapté au contexte du projet. Le tableau~\ref{tab:sprint2_backlog} présente l'ensemble des tâches réalisées.
+
+\renewcommand{\arraystretch}{1.3}
+\footnotesize
+
+\begin{longtable}{|p{1.2cm}|p{3.0cm}|p{5.3cm}|p{1.5cm}|p{1.5cm}|}
+\caption{Sprint backlog du Sprint 2}\label{tab:sprint2_backlog} \\
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+SB2.1 & Constituer le corpus de test & Sélectionner des DAT représentatifs & Haute & Terminé \\ \hline
+SB2.2 & Étudier la structure des DAT & Identifier les éléments textuels, tabulaires et visuels & Haute & Terminé \\ \hline
+SB2.3 & Identifier les contraintes & Recenser les difficultés propres aux DAT & Haute & Terminé \\ \hline
+SB2.4 & Identifier les solutions pertinentes & Repérer les principaux outils d'extraction documentaire à considérer & Haute & Terminé \\ \hline
+SB2.5 & Étudier le benchmark publié & Analyser la comparaison publiée entre plusieurs solutions d'extraction & Haute & Terminé \\ \hline
+SB2.6 & Analyser les performances d'OpenDataLoader & Examiner ses résultats sur les critères clés du benchmark & Haute & Terminé \\ \hline
+SB2.7 & Analyser les performances de Marker & Examiner sa restitution structurelle dans le benchmark publié & Haute & Terminé \\ \hline
+SB2.8 & Analyser les performances de Docling & Examiner sa qualité de restitution dans le benchmark publié & Haute & Terminé \\ \hline
+SB2.9 & Analyser les performances de MinerU & Examiner sa robustesse sur les contenus complexes & Moyenne & Terminé \\ \hline
+SB2.10 & Analyser les performances de PyMuPDF4LLM & Examiner ses limites d'extraction selon le benchmark & Moyenne & Terminé \\ \hline
+SB2.11 & Interpréter les résultats & Mettre en regard les performances au regard des besoins du projet & Haute & Terminé \\ \hline
+SB2.12 & Sélectionner la solution & Justifier le choix le plus adapté pour les DAT du projet & Haute & Terminé \\ \hline
+SB2.13 & Choisir le format de sortie & Adopter Markdown comme format cible & Haute & Terminé \\ \hline
+
+\end{longtable}
+
+\normalsize
+
+
+\subsection{Analyse des contraintes documentaires}
+L'étude des DAT a montré que leur traitement automatique présente plusieurs défis. Contrairement à des documents textuels simples, les DAT reposent sur une organisation documentaire riche, où la compréhension d'un passage dépend souvent de sa position dans la hiérarchie, de son lien avec un tableau ou encore de son association avec un schéma ou un diagramme.
+
+Les principales contraintes identifiées sont les suivantes :
+\begin{itemize}
+    \item[-] la nécessité de préserver les niveaux de titres et de sous-titres.
+    \item[-] l'importance du respect de l'ordre de lecture.
+    \item[-] la difficulté d'extraction des tableaux complexes.
+    \item[-] la présence de cellules fusionnées ou de structures tabulaires irrégulières.
+    \item[-] la coexistence de texte, d'images et de schémas dans une même page.
+    \item[-] le besoin de conserver un maximum de contexte pour les traitements ultérieurs.
+\end{itemize}
+
+Ces contraintes ont montré qu'une solution d'extraction générique ou limitée à une restitution linéaire du texte ne serait pas suffisante. Elles ont également servi de base pour interpréter les résultats du benchmark publié et orienter le choix de la solution la plus adaptée au projet.
+\subsection{Méthodologie de comparaison}
+Afin d'orienter le choix de la solution d'extraction, nous nous sommes appuyés sur un benchmark publié comparant plusieurs moteurs documentaires, notamment \textbf{OpenDataLoader}, \textbf{Docling}, \textbf{Marker}, \textbf{MinerU} et \textbf{PyMuPDF4LLM}.
+
+L'analyse a porté sur les métriques les plus pertinentes pour le traitement des DAT, en particulier la qualité globale d'extraction (\textit{Overall}), le respect de l'ordre de lecture (\textit{Reading Order}), la restitution des tableaux (\textit{Table}), la préservation des titres (\textit{Heading}) ainsi que le temps de traitement par page (\textit{Speed}).
+
+Ces résultats publiés ont ensuite été interprétés au regard des besoins du projet, notamment la préservation de la structure documentaire, l'exploitabilité des contenus dans un pipeline \textbf{RAG} et la capacité à traiter des documents riches et hétérogènes.
+
+\subsection{Comparaison des solutions}
+L'analyse comparative s'est appuyée sur un benchmark publié mettant en regard plusieurs moteurs d'extraction documentaire selon des métriques quantitatives pertinentes pour le traitement des DAT. Le tableau~\ref{tab:comparaison_dat} présente une synthèse des résultats retenus pour les solutions les plus pertinentes dans le cadre du projet.
+
+\begin{table}[H]
+\centering
+\caption{Synthèse des performances des solutions d'extraction documentaire}
+\label{tab:comparaison_dat}
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Solution} & \textbf{Overall} & \textbf{Reading Order} & \textbf{Table} & \textbf{Heading} & \textbf{Speed (s/page)} & \textbf{License} & \textbf{Markdown} \\ \hline
+OpenDataLoader [hybrid] & 0.907 & 0.934 & 0.928 & 0.821 & 0.463 & Apache-2.0 & Oui \\ \hline
+Docling & 0.882 & 0.898 & 0.887 & 0.824 & 0.762 & MIT & Partiel \\ \hline
+Marker & 0.861 & 0.890 & 0.808 & 0.796 & 53.932 & GPL-3.0 & Oui \\ \hline
+MinerU & 0.831 & 0.857 & 0.873 & 0.743 & 5.962 & AGPL-3.0 & Variable \\ \hline
+PyMuPDF4LLM & 0.732 & 0.885 & 0.401 & 0.412 & 0.091 & AGPL-3.0 & Partiel \\ \hline
+\end{tabular}
+}
+\end{table}
+
+Les résultats publiés montrent que \textbf{OpenDataLoader [hybrid]} obtient les meilleures performances globales sur les critères les plus importants pour le projet, notamment en qualité globale d'extraction, en respect de l'ordre de lecture et en restitution des tableaux. Malgré un temps de traitement supérieur à certaines solutions plus légères, il offre le meilleur compromis pour des documents complexes comme les DAT.
+
+\paragraph{Intégration des résultats visuels du benchmark}
+Les figures~\ref{fig:sprint2_benchmark_global} et~\ref{fig:sprint2_benchmark_structure} présentent les principaux résultats du benchmark publié, en termes de performance globale, de temps de traitement et de qualité structurelle.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/benchmark.png}
+    \caption{Benchmark global des solutions d'extraction documentaire : précision d'extraction et temps de traitement par page}
+    \label{fig:sprint2_benchmark_global}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/benchmark_quality.png}
+    \caption{Comparaison détaillée des solutions selon les métriques structurelles : ordre de lecture, structure des tableaux et hiérarchie des titres}
+    \label{fig:sprint2_benchmark_structure}
+\end{figure}
+
+Ces résultats montrent que \textbf{OpenDataLoader [hybrid]} se distingue par ses performances globales, notamment sur l'ordre de lecture et la restitution des tableaux, tout en conservant un temps de traitement raisonnable. Bien que certaines solutions obtiennent de bons résultats sur des critères spécifiques, ce benchmark confirme la pertinence d'OpenDataLoader pour le traitement de DAT complexes dans le cadre du projet.
+
+\subsection{Choix de la solution retenue}
+
+\paragraph{Justification du choix d'OpenDataLoader PDF}
+Sur la base du benchmark publié, \textbf{OpenDataLoader [hybrid]} a été retenu comme solution principale d'extraction documentaire. Il présente les meilleurs résultats globaux, notamment sur le score \textit{Overall}, l'ordre de lecture et la restitution des tableaux, qui constituent des critères essentiels pour le traitement des DAT. Bien que d'autres solutions se distinguent sur certains indicateurs, comme \textbf{Docling} pour les titres ou \textbf{nutrient} pour la rapidité, \textbf{OpenDataLoader [hybrid]} offre le compromis le plus pertinent pour les besoins du projet.
+
+Ce choix permet de disposer d'une base documentaire plus fiable et mieux structurée pour la suite du pipeline.
+
+\paragraph{Adoption du format Markdown}
+Le format \textbf{Markdown} a été retenu comme standard documentaire en raison de sa simplicité, de sa lisibilité et de sa bonne adaptation à la structuration, à la segmentation et à l'indexation des contenus dans un contexte \textbf{RAG}.
+
+\subsection{Résultats obtenus}
+Ce sprint a permis d'analyser les contraintes propres aux \textbf{DAT} et d'exploiter un benchmark publié pour comparer plusieurs moteurs d'extraction documentaire. À l'issue de cette étude, \textbf{OpenDataLoader [hybrid]} a été retenu comme solution principale. Le sprint a également conduit à adopter le \textbf{Markdown} comme format documentaire standard pour la suite du projet.
+
+\subsection{Livrables du sprint}
+Les principaux livrables produits durant ce sprint sont :
+\begin{itemize}
+    \item[-] un corpus représentatif de DAT.
+    \item[-] une synthèse des contraintes documentaires.
+    \item[-] une analyse du benchmark publié des solutions d'extraction.
+    \item[-] un tableau comparatif des solutions retenues.
+    \item[-] une justification du choix d'\textbf{OpenDataLoader [hybrid]}.
+    \item[-] une décision d'architecture en faveur du format \textbf{Markdown}.
+\end{itemize}
+
+\subsection{Difficultés rencontrées}
+Les principales difficultés rencontrées au cours de ce sprint concernent la diversité de structure des DAT, la coexistence de texte, de tableaux et d'éléments visuels, ainsi que la complexité des tableaux fusionnés. Une autre difficulté a consisté à interpréter les résultats du benchmark publié en fonction des besoins réels du projet.
+
+\subsection{Bilan du sprint}
+Ce sprint a permis d'identifier les principales contraintes liées aux \textbf{DAT} et de sélectionner une solution d'extraction adaptée sur la base d'un benchmark publié. Le choix d'\textbf{OpenDataLoader [hybrid]} et l'adoption du format \textbf{Markdown} ont posé les bases du pipeline d'ingestion et préparé les étapes suivantes du projet.

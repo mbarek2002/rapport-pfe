@@ -1,0 +1,16 @@
+.vscode/
+
+*.aux
+*.bbl
+*.blg
+*.lof
+*.log
+*.maf
+*.mtc
+*.mtc*
+*.out
+*.toc
+*.synctex.gz
+texput.*
+
+*.pdf

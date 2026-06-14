@@ -1,0 +1,177 @@
+﻿\section[Sprint 1 : Analyse métier et cadrage]{Sprint 1 : Analyse métier et cadrage}
+
+\subsection{Objectif du sprint}
+L'objectif de ce sprint était de mieux comprendre le métier des architectes IT, d'identifier leurs pratiques, leurs difficultés et leurs besoins prioritaires, afin de cadrer une solution d'aide à la décision adaptée à leur contexte de travail. Dans le cadre du projet de fin d'études réalisé autour de \textbf{ArchiMaster}, cette étape a permis d'ancrer la réflexion dans la réalité métier et de définir une première orientation fonctionnelle pour la suite du projet.
+
+Ce sprint visait ainsi à :
+\begin{itemize}
+    \item[-] Analyser le rôle et les responsabilités des architectes IT.
+    \item[-] Identifier les outils et livrables mobilisés.
+    \item[-] Comprendre les principales difficultés rencontrées.
+    \item[-] Recueillir les attentes vis-à-vis d'une assistance intelligente.
+    \item[-] Étudier l'existant autour de la solution ArchiMaster.
+    \item[-] Dégager une première orientation fonctionnelle pour la suite du projet.
+\end{itemize}
+
+
+\subsection{Sprint backlog}
+Le tableau~\ref{tab:sprint1_backlog} présente le sprint backlog associé à ce sprint.
+
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+
+\begin{longtable}{|p{1.2cm}|p{3.2cm}|p{5.8cm}|p{1.5cm}|p{1.5cm}|}
+\caption{Sprint backlog du Sprint 1}\label{tab:sprint1_backlog} \\
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+SB1.1 & Comprendre le contexte du projet & Analyser les objectifs du Projet de Fin d'Études (PFE) et le positionnement d'ArchiMaster & Haute & Terminé \\ \hline
+SB1.2 & Étudier le métier d'architecte IT & Identifier le rôle, les responsabilités et les domaines d'intervention & Haute & Terminé \\ \hline
+SB1.3 & Identifier les outils et livrables & Recenser les principaux outils utilisés et artefacts produits & Haute & Terminé \\ \hline
+SB1.4 & Préparer et diffuser le questionnaire & Concevoir le sondage métier et le partager avec l'équipe d'architectes & Haute & Terminé \\ \hline
+SB1.5 & Analyser les retours collectés & Identifier les difficultés métier, besoins et attentes prioritaires & Haute & Terminé \\ \hline
+SB1.6 & Étudier l'existant ArchiMaster & Analyser le fonctionnement général de la solution existante & Haute & Terminé \\ \hline
+SB1.7 & Identifier les tâches à assister & Dégager les usages à forte valeur pour une solution IA & Haute & Terminé \\ \hline
+SB1.8 & Définir l'orientation cible & Formaliser l'idée générale de la solution d'assistance & Haute & Terminé \\ \hline
+
+\end{longtable}
+
+
+\subsection{Démarche de recueil du besoin}
+Afin de mieux comprendre le métier des architectes IT, une démarche de diagnostic a été menée auprès de l'équipe concernée à l'aide d'un \textbf{questionnaire métier} diffusé via la plateforme \textbf{Msurvey}.
+
+Cette démarche a permis de recueillir des informations sur les missions assurées par les architectes IT, les outils et documents manipulés, les difficultés récurrentes rencontrées, les tâches jugées répétitives ou chronophages, ainsi que les attentes vis-à-vis d'une future assistance intelligente.
+
+\subsection{Analyse du métier de l'architecte IT}
+L'analyse menée a montré que l'architecte IT joue un rôle central dans l'évolution des systèmes d'information. Il intervient à l'interface entre les besoins métier, les contraintes techniques et la gouvernance, afin de définir des solutions cohérentes entre l'existant et l'état cible.
+
+Ses principaux champs d'action concernent l'architecture applicative et infrastructure, les interfaces et les API, les modèles de données, la sécurité et l'exploitation.
+
+Son activité s'appuie sur plusieurs standards et référentiels, tels que \textbf{TOGAF, TM Forum / ODA, SID, OpenAPI, Well-Architected, DevSecOps} ou encore \textbf{ITIL / COBIT}, qui structurent les choix d'architecture en fonction d'exigences de conformité, de performance, de disponibilité et d'évolutivité.
+
+Sur le plan opérationnel, l'architecte IT traduit les besoins métier, documente l'existant et la cible, produit des livrables techniques, coordonne les parties prenantes et définit les principales exigences techniques.
+
+
+\subsection{Outils, livrables et complexité opérationnelle}
+L'étude a montré que le métier d'architecte IT se caractérise par une charge opérationnelle importante. Les architectes interviennent souvent sur plusieurs projets en parallèle, participent à de nombreuses réunions et doivent produire une documentation abondante.
+
+Les principaux outils utilisés sont \textbf{Draw.io, PlantUML, Visio, Confluence, Dinootoo, Jira, GitLab, Swagger / API Designer, VS Code, Teams} ainsi que les outils bureautiques classiques.
+
+Parmi les principaux artefacts produits figurent :
+\begin{itemize}
+    \item[-] les \textbf{Documents d'Architecture Technique (DAT)}.
+    \item[-] les documents \textbf{High-Level Design (HLD)} et \textbf{Low-Level Design (LLD)}.
+    \item[-] les matrices de flux.
+    \item[-] les diagrammes.
+\end{itemize}
+
+Cette diversité d'outils et d'artefacts rend l'activité exigeante en matière d'organisation, de structuration de l'information et de priorisation.
+
+\subsection{Douleurs métier et identification du livrable prioritaire}
+L'analyse a mis en évidence plusieurs difficultés récurrentes dans l'activité des architectes IT, notamment la clarification du besoin métier, la collecte et la consolidation des données, la multiplication des réunions, ainsi que la rédaction et la mise à jour des livrables.
+
+Elle a également révélé plusieurs facteurs de risque en production, parmi lesquels le manque de clarté sur l'architecture, la connaissance incomplète de l'existant, certaines hypothèses non vérifiées et diverses omissions techniques.
+
+L'un des principaux résultats de ce sprint est l'identification du DAT comme livrable central et particulièrement complexe. Ce document joue un rôle majeur dans la formalisation des choix techniques et regroupe des contenus variés, tels que du texte, des sections structurées, des tableaux, des schémas, des diagrammes et d'autres éléments visuels.
+
+Cette complexité fait du DAT un artefact prioritaire pour la suite du projet, notamment dans la perspective d'une exploitation intelligente de la documentation.
+
+\subsection{Étude de l'existant : ArchiMaster}
+Une première étude de l'existant a été réalisée autour de la solution \textbf{ArchiMaster}, conçue comme un outil d'aide à la décision pour les architectes IT.
+
+L'analyse a montré qu'ArchiMaster repose sur une approche combinant :
+\begin{itemize}
+    \item[-] \textbf{Term Frequency–Inverse Document Frequency (TF-IDF)}, pour recommander des matrices de flux existantes proches d'un besoin exprimé.
+    \item[-] \textbf{Long Short-Term Memory (LSTM)}, pour prédire le composant suivant dans un flux.
+\end{itemize}
+
+Cette approche vise principalement à accélérer la création ou la modification de matrices de flux et à produire un schéma d'architecture sous \textbf{PlantUML}.
+
+Le fonctionnement général observé repose sur les étapes suivantes :
+\begin{itemize}
+    \item[-] utilisation d'anciennes matrices de flux et de descriptions textuelles comme données d'entrée ;
+    \item[-] indexation des descriptions par \textbf{TF-IDF}.
+    \item[-] recommandation de matrices proches à modifier.
+    \item[-] prédiction séquentielle du composant suivant via \textbf{LSTM}.
+    \item[-] assemblage du résultat et transformation en diagramme \textbf{PlantUML}.
+\end{itemize}
+
+Cette étude a mis en évidence plusieurs points forts :
+\begin{itemize}
+    \item[-] réutilisation rapide de modèles existants.
+    \item[-] prédictions séquentielles adaptées.
+    \item[-] intégration simple vers PlantUML pour la visualisation.
+\end{itemize}
+
+Cependant, cette approche reste centrée sur les matrices de flux et ne couvre pas de manière complète l'exploitation intelligente des \textbf{Documents d'Architecture Technique}, identifiés comme besoin majeur dans ce projet.
+
+\subsection{Orientation de la solution cible}
+À partir du diagnostic métier et de l'étude de l'existant, une première orientation de solution a été définie. L'idée retenue consiste à concevoir un assistant IA capable de s'appuyer sur :
+\begin{itemize}
+    \item[-] l'historique des \textbf{DAT}.
+    \item[-] les recommandations internes Orange.
+    \item[-] les standards internes et externes.
+\end{itemize}
+
+Cet assistant doit permettre trois usages principaux :
+\begin{itemize}
+    \item[-] \textbf{Créer} : générer un nouveau DAT à partir d'un besoin initial.
+    \item[-] \textbf{Interroger} : répondre à des questions sur une architecture existante.
+    \item[-] \textbf{Optimiser} : analyser un document et proposer des recommandations d'amélioration.
+\end{itemize}
+
+Une validation humaine reste obligatoire afin de garantir la fiabilité et la pertinence des résultats.
+
+Cette orientation prépare la mise en place d'une architecture de type \textbf{Retrieval-Augmented Generation (RAG)}. Elle intègre l'ingestion documentaire, le prétraitement, le \textit{chunking}, l'indexation vectorielle, le \textit{retrieval} et l'exploitation d'un modèle de langage, avec validation humaine systématique.
+
+\subsection{Résultats obtenus}
+Les principaux résultats obtenus au terme de ce sprint sont les suivants :
+\begin{itemize}
+    \item[-] meilleure compréhension du métier de l'architecte IT.
+    \item[-] identification des responsabilités, outils, livrables et contraintes métier.
+    \item[-] mise en évidence des principales douleurs opérationnelles.
+    \item[-] identification du \textbf{DAT} comme livrable central et complexe.
+    \item[-] première évaluation des forces et limites de la solution ArchiMaster.
+    \item[-] définition d'une orientation claire vers un assistant IA fondé sur l'exploitation intelligente de la documentation d'architecture.
+\end{itemize}
+
+Ces résultats ont permis de poser les premières bases fonctionnelles du projet et de préparer le sprint suivant.
+
+\subsection{Livrables du sprint}
+Les livrables produits durant ce sprint sont :
+\begin{itemize}
+    \item[-] une synthèse d'analyse métier des architectes IT.
+    \item[-] un questionnaire de recueil du besoin diffusé via Msurvey.
+    \item[-] une présentation de diagnostic métier et de solution cible.
+    \item[-] une première étude de l'existant autour d'ArchiMaster.
+    \item[-] une formalisation initiale des besoins de la solution IA.
+\end{itemize}
+
+\subsection{Difficultés rencontrées}
+Les principales difficultés rencontrées au cours de ce sprint sont les suivantes :
+\begin{itemize}
+    \item[-] diversité des activités couvertes par le rôle d'architecte IT ;
+    \item[-] hétérogénéité des outils et artefacts manipulés ;
+    \item[-] difficulté à transformer les observations métier en besoins fonctionnels structurés ;
+    \item[-] nécessité de distinguer les besoins prioritaires des besoins secondaires ;
+    \item[-] complexité à articuler attentes métier, contraintes techniques et potentiel de l'IA.
+\end{itemize}
+
+Ces difficultés ont toutefois contribué à affiner le cadrage du projet.
+
+\subsection{Bilan du sprint}
+Ce sprint a permis de mieux comprendre le métier des architectes IT, d'identifier leurs principales difficultés et de préciser les besoins prioritaires pour une future assistance intelligente.
+
+Il a également mis en évidence le \textbf{DAT} comme livrable central, ce qui a orienté la suite du projet vers l'étude d'une solution adaptée à son exploitation.

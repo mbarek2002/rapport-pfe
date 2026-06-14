@@ -1,0 +1,18 @@
+\chapter*{ANNEXES}
+\markboth{\MakeUppercase{ANNEXES}}{}
+\addcontentsline{toc}{chapter}{ANNEXES}
+\adjustmtc
+\thispagestyle{MyStyle}
+
+%% add to table of contents : Annexe.1
+\makeatletter\renewcommand\thesection{A.\@arabic\c@section}\makeatother
+
+%add spacing in the table of figures
+\addtocontents{lof}{\vspace{0.3cm}}
+
+\appendix
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\setcounter{figure}{0}
+% TODO: Ajouter le contenu des annexes
+%\section{TITRE ANNEXE 1}
+%\section{TITRE ANNEXE 2}

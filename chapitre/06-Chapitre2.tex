@@ -1,0 +1,756 @@
+\chapter{ÉTUDE PRÉLIMINAIRE}
+\begin{spacing}{1.2}
+\minitoc
+\thispagestyle{MyStyle}
+\end{spacing}
+\newpage
+
+\section{Introduction}
+
+Avant d'entamer la phase de réalisation du projet ArchiMaster, il est indispensable de mener une étude préliminaire. Cette étape permet d'analyser l'environnement technique, de maîtriser les concepts clés, d'explorer différentes solutions et de justifier les choix technologiques retenus.
+
+Dans ce chapitre, nous présentons d'abord les fondements technologiques du projet, puis les résultats des analyses et expérimentations exploratoires, notamment les benchmarks de modèles ainsi qu'une preuve de concept (\textit{Proof of Concept}, POC) fondée sur le \textbf{RAG}. Enfin, nous détaillons les choix technologiques finaux qui structurent la solution proposée.
+
+\section{Concepts fondamentaux}
+
+% \subsection{Les LLM}
+
+% Les LLM constituent une catégorie de modèles d'apprentissage profond entraînés à l'aide d'immenses quantités de données pour comprendre et générer des textes en langage naturel, ainsi que d'autres types de contenus, afin d'accomplir un large éventail de tâches. Les LLM sont construits sur une architecture de réseaux de neurones appelée Transformer, qui excelle dans la gestion des séquences de mots et la capture des schémas dans le texte.
+
+% \subsubsection*{Fonctionnement}
+
+% \begin{itemize}
+%     \item[-] \textbf{Prédiction du mot suivant} : le cœur du fonctionnement est de prédire le mot le plus probable à suivre, basé sur le contexte précédent.
+%     \item[-] \textbf{Mécanisme d'attention} : les Transformers utilisent des mécanismes d'auto-attention pour comprendre le contexte global d'une phrase, même si les mots importants sont éloignés.
+%     \item[-] \textbf{Entraînement} : le modèle analyse des milliards de textes pour apprendre la grammaire, les faits, le raisonnement et le style.
+%     \item[-] \textbf{Alignement (RLHF)} : les modèles sont affinés par apprentissage par renforcement (Reinforcement Learning from Human Feedback) pour être utiles et inoffensifs.
+% \end{itemize}
+
+% \subsubsection*{Capacités principales}
+
+% \begin{itemize}
+%     \item[-] \textbf{Génération et synthèse de texte} : rédaction d'articles, résumé de documents longs, reformulation.
+%     \item[-] \textbf{Traduction} : traduction automatique entre plusieurs langues.
+%     \item[-] \textbf{Assistance conversationnelle} : fonctionnement sous forme de chatbots.
+%     \item[-] \textbf{Programmation} : génération, explication et correction de code informatique.
+%     \item[-] \textbf{Analyse de texte} : détection du ton, classification et extraction d'informations.
+% \end{itemize}
+
+% \subsubsection*{Exemples de LLM}
+
+% GPT-5, Claude, LLaMA (Meta), Mistral, Gemini et PaLM (Google).
+
+
+\subsection{Les grands modèles de langage (LLM)}
+
+\subsubsection*{Définition}
+Les grands modèles de langage (LLM) sont une catégorie de modèles \textbf{d'apprentissage profond} entraînés sur d'immenses quantités de données, ce qui leur permet de comprendre et de générer du langage naturel ainsi que d'autres types de contenu pour réaliser un large éventail de tâches. Les LLM reposent sur un type d'architecture \textbf{de réseau neuronal appelé transformeur}, qui excelle dans le traitement des séquences de mots et la détection de structures textuelles.
+
+\subsubsection*{Principe de fonctionnement}
+Le fonctionnement d'un LLM repose sur la prédiction du token suivant à partir du contexte déjà observé. Le texte est d'abord découpé en unités appelées \textit{tokens}, puis transformé en représentations numériques permettant son traitement par le modèle. Durant l'entraînement, le modèle apprend progressivement des relations linguistiques, syntaxiques et sémantiques à partir d'un corpus de grande taille.
+
+Le mécanisme de \textit{self-attention}, au cœur de l'architecture Transformer, permet d'identifier les éléments les plus importants dans une séquence et de mieux prendre en compte leur contexte. Cette capacité améliore la cohérence des réponses générées et explique l'efficacité des LLM dans de nombreuses tâches de traitement du langage naturel.
+
+\subsubsection*{Capacités et limites}
+Les LLM peuvent être utilisés pour la génération de texte, le résumé automatique, la traduction, la classification de documents, l'extraction d'information, l'assistance conversationnelle ou encore la génération de code. Leur polyvalence explique leur adoption croissante dans de nombreux contextes professionnels.
+
+Toutefois, ces modèles présentent certaines limites. Ils peuvent produire des réponses inexactes, incomplètes ou insuffisamment contextualisées, notamment lorsqu'ils s'appuient uniquement sur les connaissances acquises lors de l'entraînement. Dans les usages exigeants, ces limites justifient le recours à des mécanismes complémentaires de validation et à des approches permettant d'exploiter des sources documentaires externes, comme le \textit{RAG} .
+
+
+\subsection{Le RAG}
+
+\subsubsection*{Définition}
+Le \textit{Retrieval-Augmented Generation} (RAG) est une approche qui combine un modèle de génération de texte avec un mécanisme de recherche d'information. Son objectif est d'améliorer les réponses d'un modèle de langage en lui fournissant, lors de l'inférence, des informations issues de sources externes. Contrairement à un LLM utilisé seul, le RAG permet d'intégrer un contexte documentaire dynamique provenant de bases de connaissances, de corpus métiers ou de bases vectorielles.
+
+% \subsubsection*{Principe de fonctionnement}
+% Le RAG repose généralement sur deux étapes :
+% \begin{itemize}
+%     \item[-] \textbf{Récupération} : le système recherche les documents ou passages les plus pertinents en fonction de la requête de l'utilisateur.
+%     \item[-] \textbf{Génération} : les informations récupérées sont ajoutées au contexte transmis au modèle de langage afin de guider la génération de la réponse.
+% \end{itemize}
+% Le modèle produit ainsi une réponse fondée à la fois sur ses connaissances internes et sur des informations externes sélectionnées pour leur pertinence.
+
+% \subsubsection*{Apports et limites}
+% Le RAG présente plusieurs apports et limites :
+% \begin{itemize}
+%     \item[-] \textbf{Amélioration de la pertinence} : les réponses sont mieux contextualisées grâce à l'utilisation de documents externes.
+%     \item[-] \textbf{Accès à des données récentes ou spécialisées} : le modèle peut exploiter des informations qui ne sont pas incluses dans son entraînement initial.
+%     \item[-] \textbf{Pas de réentraînement complet nécessaire} : le RAG permet d'enrichir les réponses sans modifier directement le modèle.
+
+%     \item[-] \textbf{Dépendance à la qualité de la recherche} : si les documents récupérés sont peu pertinents ou incomplets, la réponse peut être imprécise.
+%     \item[-] \textbf{Complexité technique} : la mise en place du système nécessite une étape supplémentaire de recherche et de gestion du contexte.
+%     \item[-] \textbf{Temps de réponse plus élevé} : l'étape de récupération ajoute une latence au processus de génération.
+% \end{itemize}
+
+\subsubsection*{Principe de fonctionnement}
+Le fonctionnement du \textbf{RAG} repose sur deux étapes complémentaires. Dans un premier temps, le système identifie les documents ou les passages les plus pertinents en fonction de la requête de l'utilisateur. Dans un second temps, les informations sélectionnées sont intégrées au contexte fourni au modèle de langage afin d'orienter la génération de la réponse.
+
+Ainsi, la réponse produite ne dépend pas uniquement des connaissances internes du modèle, mais également d'informations externes jugées pertinentes pour la requête traitée.
+
+\subsubsection*{Apports et limites}
+L'approche \textbf{RAG} présente plusieurs apports. Elle permet d'améliorer la pertinence des réponses en s'appuyant sur des documents liés à la requête de l'utilisateur. Elle offre également la possibilité d'exploiter des informations récentes ou spécialisées, qui ne sont pas forcément incluses dans les données d'entraînement du modèle. Enfin, elle permet d'enrichir les réponses sans devoir réentraîner entièrement le modèle de langage.
+
+Cependant, cette approche comporte aussi certaines limites. La qualité de la réponse dépend directement de la qualité des documents récupérés : si ceux-ci sont incomplets, mal sélectionnés ou peu pertinents, la réponse générée peut être imprécise. De plus, la mise en place d'un système RAG est plus complexe qu'un système de génération classique, car elle nécessite un mécanisme supplémentaire de recherche et de gestion du contexte. Enfin, cette étape additionnelle peut augmenter le temps de réponse.
+
+
+% \subsection{Le RAG}
+
+% Le RAG est une approche qui combine les capacités de génération de texte des LLM avec un système de recherche d'informations. Contrairement à un modèle de langage qui s'appuie uniquement sur son entraînement statique, le RAG permet d'enrichir dynamiquement les réponses en consultant des bases de données ou des corpus externes (bases vectorielles, catalogues de formation, etc.).
+
+% \subsubsection*{Problèmes adressés par le RAG}
+
+% \begin{itemize}
+%     \item[-] \textbf{Connaissance limitée} : les modèles ne disposent pas des données internes ou récentes propres à une organisation.
+%     \item[-] \textbf{Fiabilité des réponses} : sans contexte externe, les LLM produisent souvent des réponses trop générales ou approximatives.
+%     \item[-] \textbf{Hallucinations} : en l'absence d'informations fiables, le modèle génère parfois des contenus inventés et non vérifiables.
+%     \item[-] \textbf{Manque de sources} : ils ne citent généralement pas leurs sources, rendant la vérification difficile.
+% \end{itemize}
+
+% \subsubsection*{Principe de fonctionnement}
+
+% Le RAG fonctionne généralement en deux étapes principales :
+
+% \begin{enumerate}
+%     \item[-] \textbf{Récupération} : lorsqu'un utilisateur pose une question, le système interroge une base de connaissances pour trouver les documents ou passages les plus pertinents par rapport à la requête.
+%     \item[-] \textbf{Génération} : ces informations récupérées sont ajoutées au prompt (contexte) envoyé au LLM. Le modèle utilise ce contexte pour rédiger une réponse précise et documentée.
+% \end{enumerate}
+
+% \subsubsection*{Avantages du RAG}
+
+% \begin{itemize}
+%     \item[-] \textbf{Réponses précises et actualisées} : réduit drastiquement les hallucinations en basant les réponses sur des faits réels.
+%     \item[-] \textbf{Sécurité et confidentialité} : permet d'utiliser des données privées (entreprise, santé, banque) de manière sécurisée.
+%     \item[-] \textbf{Efficacité économique} : moins coûteux que de réentraîner ou de faire du fine-tuning sur un LLM.
+% \end{itemize}
+
+% \subsubsection*{Défis et limites}
+
+% \begin{itemize}
+%     \item[-] \textbf{Qualité de la récupération} : si le système de recherche ne trouve pas les bons documents, la réponse du LLM sera erronée.
+%     \item[-] \textbf{Gestion du contexte} : limite de la quantité d'informations pouvant être transmise au modèle dans un seul prompt.
+%     \item[-] \textbf{Latence} : l'étape de recherche ajoute un temps de réponse supplémentaire.
+% \end{itemize}
+
+Le RAG représente une avancée clé pour exploiter les LLM de manière fiable et contextualisée. Son principe général est illustré dans la figure~\ref{fig:rag_principle}.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.65\textwidth]{images/rag_principle.png}%
+    }
+    \caption{Principe général du Retrieval-Augmented Generation}%
+    \label{fig:rag_principle}
+\end{figure}
+
+% \subsection{ Le protocole MCP (Model Context Protocol) }
+
+% Le \textit{Model Context Protocol} (MCP), introduit par Anthropic, est une norme ouverte permettant de connecter un LLM à des sources de données externes, telles que des bases de données, des interfaces de programmation d'application (API) et des outils métiers. Il joue le rôle d'une couche intermédiaire standardisée entre le modèle et les outils, garantissant l'extensibilité et l'interopérabilité.
+
+% \subsubsection*{Architecture}
+
+% \begin{itemize}
+%     \item[-] \textbf{MCP Host} : application principale qui orchestre l'accès aux données et aux outils.
+%     \item[-] \textbf{MCP Client} : composant qui convertit les requêtes du LLM en messages conformes au protocole MCP.
+%     \item[-] \textbf{MCP Server} : composant qui exécute les actions demandées ou fournit le contexte via les ressources connectées.
+% \end{itemize}
+
+% \subsubsection*{Fonctionnement}
+
+% \begin{itemize}
+%     \item[-] \textbf{Communication} : basée sur le standard \textit{JavaScript Object Notation Remote Procedure Call 2.0} (JSON-RPC 2.0).
+%     \item[-] \textbf{Support} : récupération de données, appel d'outils et utilisation de prompts réutilisables.
+%     \item[-] \textbf{Méthodes de transport} :
+%     \begin{itemize}
+%         \item[-] \textbf{stdio} : pour une exécution locale.
+%         \item[-] \textbf{Server-Sent Events (SSE)} : pour une exécution distante.
+%     \end{itemize}
+% \end{itemize}
+
+% \subsubsection*{Avantages}
+
+% \begin{itemize}
+%     \item[-] \textbf{Standardisation} : de l'intégration des outils avec les LLM.
+%     \item[-] \textbf{Interopérabilité} : avec des systèmes complexes sans coder chaque intégration individuellement.
+%     \item[-] \textbf{Agenticité} : permet à un agent d'utiliser plusieurs outils et sources de données de manière autonome.
+%     \item[-] \textbf{Extensibilité} : possibilité d'intégrer facilement de nouvelles sources ou de nouveaux serveurs MCP.
+% \end{itemize}
+
+% \subsubsection*{Résumé}
+
+% Le MCP constitue un élément clé de l'architecture d'ArchiMaster, en assurant une communication fiable, modulaire et évolutive entre les LLM, les agents et les différents outils connectés.
+
+\subsection{Le protocole MCP (Model Context Protocol)}
+
+Le \textit{Model Context Protocol} (MCP) est une norme ouverte proposée par Anthropic pour standardiser la communication entre un modèle de langage et des ressources externes, telles que des bases de données, des interfaces de programmation d'application (API) ou des outils spécialisés. Son objectif est de fournir une interface commune permettant au modèle d'accéder à des informations ou de déclencher des actions sans dépendre d'intégrations spécifiques à chaque outil.
+
+Le fonctionnement du protocole repose sur une architecture simple composée de trois éléments. Le \textbf{MCP Host} correspond à l'application principale qui orchestre l'exécution. Le \textbf{MCP Client} assure la traduction des requêtes dans un format conforme au protocole. Le \textbf{MCP Server}, quant à lui, expose les ressources et exécute les actions demandées. Les échanges s'appuient généralement sur le standard \textbf{JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0}, avec des modes de transport tels que \textbf{stdio} en local ou \textbf{Server-Sent Events (SSE)} à distance.
+
+L'intérêt du MCP réside principalement dans la \textbf{standardisation}, l'\textbf{interopérabilité} et l'\textbf{extensibilité} qu'il apporte à l'intégration des outils dans un système fondé sur les LLM. Dans le cadre d'\textbf{ArchiMaster}, ce protocole constitue une solution pertinente pour connecter les agents à des services externes de manière modulaire, cohérente et évolutive.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.75\textwidth]{images/mcp_1.png}%
+    }
+    \caption{ Vue d'ensemble du fonctionnement MCP }%
+    \label{fig:mcp_protocol}
+\end{figure}
+
+
+
+% \subsection{Output Parser, Function Calling et gestion des structures de sortie}
+
+% Un des défis majeurs rencontrés avec les LLM est la fiabilité de la structure de sortie. Lorsqu'un modèle doit produire un format précis, il peut générer des erreurs de syntaxe, oublier certains champs ou fournir des valeurs incohérentes. Cela représente un risque majeur lorsque les résultats doivent être automatiquement intégrés et traités par des agents logiciels.
+
+% \subsubsection*{Output Parser (LangChain)}
+
+% \begin{itemize}
+%     \item[-] Imposition d'une structure de sortie standardisée au format JavaScript Object Notation (JSON).
+%     \item[-] Validation automatique des réponses du LLM.
+%     \item[-] En cas d'erreur, le modèle reformule la sortie jusqu'à obtenir un format conforme.
+%     \item[-] Garantie de la cohérence des données générées : champs obligatoires, attributs comme titre, objectifs, prérequis, etc.
+% \end{itemize}
+
+% \subsubsection*{Function Calling (OpenAI) et Tool Calling (LangChain)}
+
+% \begin{itemize}
+%     \item[-] Permet d'invoquer dynamiquement des outils ou fonctions prédéfinis depuis le LLM.
+%     \item[-] Utilisations typiques :
+%     \begin{itemize}
+%         \item[-] interroger un moteur de recherche pour enrichir des parcours ou contenus.
+%         \item[-] exécuter des fonctions applicatives (stockage en base, orchestration d'agents).
+%     \end{itemize}
+% \end{itemize}
+
+% \subsubsection*{Bénéfices de la combinaison Output Parser + Tool Calling}
+
+% \begin{itemize}
+%     \item[-] Assure que les données sont correctement formées.
+%     \item[-] Offre aux agents un cadre robuste pour orchestrer leurs appels.
+% \end{itemize}
+
+% Cette approche garantit la robustesse et la fiabilité de la génération et de l'intégration des données dans des systèmes basés sur des LLM.
+
+
+\subsection{Structured Output, Tool Calling et LangGraph}
+
+L'un des enjeux majeurs dans la conception d'un système fondé sur un modèle de langage réside dans la capacité à produire des réponses exploitables par le système, tout en conservant un enchaînement cohérent des traitements. Dans cette perspective, trois notions jouent un rôle important : le \textit{Structured Output}, le \textit{Tool Calling} et l'orchestration par graphe proposée par \textit{LangGraph}.
+
+\subsubsection*{Structured Output et Tool Calling}
+
+Le \textit{Structured Output} désigne la capacité d'un modèle à générer une sortie conforme à une structure attendue, définie à l'avance par le système. Cette approche permet d'encadrer la forme de la réponse produite et d'en faciliter l'interprétation automatique. Dans les frameworks modernes tels que \textit{LangChain}, cette logique est utilisée pour obtenir des sorties plus fiables et plus directement exploitables par les composants applicatifs.
+
+Le \textit{Tool Calling} complète cette capacité en permettant au modèle de solliciter des fonctions ou des services externes lorsque la tâche à accomplir dépasse la simple génération textuelle. Il devient alors possible d'interroger une base documentaire, de déclencher un traitement métier ou d'accéder à une ressource technique au cours du raisonnement. L'intérêt de cette approche réside dans l'articulation entre production contrôlée de la réponse et ouverture vers des actions externes, ce qui renforce à la fois la fiabilité et l'utilité opérationnelle du système.
+
+\subsubsection*{LangGraph : orchestration fondée sur l'état}
+
+Lorsque les interactions deviennent plus complexes, le simple appel d'outils ne suffit plus. Il faut organiser explicitement les étapes du traitement. \textit{LangGraph} répond à ce besoin en orchestrant le système sous forme de graphe à état partagé : les nœuds exécutent les traitements et les transitions pilotent la suite selon l'état courant. Cette approche facilite les itérations, les branchements conditionnels et la continuité du contexte entre les étapes.
+
+Une telle organisation est particulièrement adaptée aux systèmes agentiques inspirés du principe \textit{ReAct}, dans lesquels le modèle alterne phases de raisonnement, mobilisation d'outils et prise de décision. LangGraph fournit ainsi un cadre d'orchestration cohérent pour coordonner ces différentes opérations, tout en assurant le suivi de l'état du système au fil de l'exécution .
+
+
+\section{Intelligence artificielle dans les projets modernes}
+
+\subsection{Introduction à l'IA appliquée au développement}
+
+L'IA joue aujourd'hui un rôle central dans l'évolution des systèmes d'information et des applications intelligentes. Elle permet non seulement d'automatiser des tâches complexes, mais aussi d'augmenter la productivité des équipes grâce à l'intégration de modèles pré-entraînés et de services spécialisés.
+
+Dans le contexte du développement logiciel, l'IA contribue à :
+
+\begin{itemize}
+    \item[-] Accélérer la recherche et l'extraction d'informations via des techniques de RAG.
+    \item[-] Personnaliser l'expérience utilisateur en adaptant les réponses générées par les LLM.
+    \item[-] Automatiser certaines étapes de développement.
+\end{itemize}
+
+Dans le cadre d'ArchiMaster, les domaines les plus pertinents concernent la génération automatique de livrables techniques et l'exploitation de bases de connaissances internes. Ces approches permettent d'optimiser la production des DAT et d'assister les architectes dans la construction des matrices de flux réseau.
+
+\subsection{Enjeux éthiques et limites de l'IA}
+
+L'utilisation des LLM dans un contexte de génération de livrables techniques soulève plusieurs enjeux qu'il est nécessaire de prendre en compte dès la conception du système :
+
+\begin{itemize}
+    \item[-] \textbf{Hallucinations et erreurs} : les modèles génératifs peuvent produire des informations fausses, inappropriées ou illogiques avec une grande assurance.
+    \item[-] \textbf{Dépendance aux données} : la qualité des réponses générées est directement liée à la qualité et à la complétude du corpus documentaire utilisé par le RAG.
+    \item[-] \textbf{Validation humaine} : les sorties générées automatiquement doivent systématiquement être vérifiées par un expert avant toute utilisation en production.
+    \item[-] \textbf{Dépendance aux fournisseurs} : le recours à des modèles propriétaires expose le système à des évolutions de tarification ou de disponibilité.
+\end{itemize}
+
+Ces enjeux ont guidé les choix de conception d'ArchiMaster, notamment la mise en place d'une étape de validation, le contrôle des données envoyées aux interfaces de programmation d'application (API) et la traçabilité des livrables générés.
+
+\section{Recherche et tests préliminaires}
+
+\subsection{Évaluation comparative des modèles LLM}
+
+
+\subsubsection*{Besoin d'utiliser un LLM}
+
+La génération assistée d'un \textbf{Document d'Architecture Technique} ne se limite pas à une simple restitution d'informations. Elle implique la compréhension de besoins exprimés en langage naturel, la reformulation de contenus techniques, la structuration des réponses selon un format attendu ainsi que la capacité à accompagner l'utilisateur dans un échange itératif. Dans ce contexte, l'utilisation d'un \textbf{Large Language Model} (LLM) s'avère pertinente, car ce type de modèle permet de traiter des consignes complexes, de produire un texte cohérent et de s'adapter à des interactions conversationnelles.
+
+Dans le cadre du projet \textbf{ArchiMaster}, le recours à un LLM se justifie également par la nécessité de combiner plusieurs capacités au sein d'un même système : génération de contenu, raisonnement sur des informations hétérogènes, exploitation de contexte documentaire et orchestration d'outils externes. Le choix du modèle ne doit donc pas uniquement reposer sur sa qualité de génération textuelle, mais aussi sur son aptitude à produire des sorties structurées, à suivre des instructions précises et à s'intégrer dans une architecture agentique.
+
+Dans le but de retenir le modèle le plus approprié au projet, un benchmark comparatif a été mené sur plusieurs LLM. Les critères d'évaluation ont été définis en fonction des besoins de l'agent à concevoir, en particulier la robustesse des sorties au format JavaScript Object Notation (JSON) structurées, l'aptitude à orchestrer plusieurs outils, la gestion du contexte conversationnel, les capacités de raisonnement, la prise en charge de la multimodalité ainsi que la compatibilité avec une architecture agentique intégrant le Model Context Protocol (MCP).
+
+\subsubsection*{Comparatif des modèles LLM via LLM Proxy}
+
+Le tableau~\ref{tab:llm_proxy} présente une comparaison des principaux modèles disponibles via le LLM Proxy Orange.
+
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.1cm}|}
+\hline
+\textbf{Modèle} & \textbf{Points forts} & \textbf{Cas d'usage} & \textbf{Avantages économiques} & \textbf{Limites} \\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\textit{Suite du tableau~\ref{tab:llm_proxy}}} \\
+\hline
+\textbf{Modèle} & \textbf{Points forts} & \textbf{Cas d'usage} & \textbf{Avantages économiques} & \textbf{Limites} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{Suite à la page suivante}} \\
+\endfoot
+\hline
+\caption{Comparatif des modèles LLM disponibles via LLM Proxy Orange}\label{tab:llm_proxy}\\
+\endlastfoot
+
+\texttt{gpt-5.5} &
+\cellitems{
+    \item[-] raisonnement avancé.
+    \item[-] sorties JSON robustes.
+    \item[-] bon usage des outils.
+    \item[-] bonne gestion du contexte.
+} &
+\cellitems{
+    \item[-] raisonnement complexe.
+    \item[-] résolution agentique.
+    \item[-] collecte métier guidée.
+    \item[-] conversations longues.
+} &
+\cellitems{
+    \item[-] coût élevé.
+    \item[-] pertinent si les erreurs sont réduites.
+    \item[-] utile sur tâches à forte valeur.
+} &
+\cellitems{
+    \item[-] modèle très coûteux.
+    \item[-] parfois surdimensionné.
+    \item[-] ROI à valider.
+} \\
+\hline
+
+\texttt{gpt-5.4} &
+\cellitems{
+    \item[-] bon équilibre global.
+    \item[-] bonne compréhension du contexte.
+    \item[-] logique conditionnelle solide.
+    \item[-] adapté aux agents.
+} &
+\cellitems{
+    \item[-] raisonnement complexe.
+    \item[-] résolution agentique.
+    \item[-] collecte guidée.
+    \item[-] analyse documentaire.
+} &
+\cellitems{
+    \item[-] moins coûteux que gpt-5.5.
+    \item[-] bon compromis performance/coût.
+    \item[-] pertinent en usage premium.
+} &
+\cellitems{
+    \item[-] coût encore élevé.
+    \item[-] gain à confirmer par test.
+    \item[-] moins rentable à fort volume.
+} \\
+\hline
+
+\texttt{claude-\newline sonnet-\newline 4-6} &
+\cellitems{
+    \item[-] bon raisonnement.
+    \item[-] bon contexte long.
+    \item[-] synthèse documentaire solide.
+    \item[-] bonne fluidité dialogique.
+} &
+\cellitems{
+    \item[-] analyse documentaire.
+    \item[-] résolution agentique.
+    \item[-] collecte conversationnelle.
+    \item[-] dialogue métier.
+} &
+\cellitems{
+    \item[-] moins cher que gpt-5.4 en entrée.
+    \item[-] bon choix pour contexte long.
+    \item[-] pertinent selon le cas d'usage.
+} &
+\cellitems{
+    \item[-] discipline agentique à tester.
+    \item[-] rigueur opérationnelle variable.
+    \item[-] moins adapté aux règles strictes.
+} \\
+\hline
+
+\texttt{gemini-\newline2.5-pro} &
+\cellitems{
+    \item[-] bon raisonnement.
+    \item[-] contexte long.
+    \item[-] sorties structurées.
+    \item[-] multimodalité avancée.
+} &
+\cellitems{
+    \item[-] analyse documentaire.
+    \item[-] génération technique.
+    \item[-] cas à grand contexte.
+    \item[-] intégration GCP.
+} &
+\cellitems{
+    \item[-] pertinent dans Vertex AI.
+    \item[-] bon alignement avec GCP.
+    \item[-] mutualisation possible.
+} &
+\cellitems{
+    \item[-] intégration variable hors GCP.
+    \item[-] coût à évaluer.
+    \item[-] formatage à valider.
+} \\
+\end{longtable}
+}
+
+% {\small
+% \renewcommand{\arraystretch}{1.15}
+% \begin{longtable}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{3.1cm}|}
+% \hline
+% \textbf{Modèle} & \textbf{Points forts} & \textbf{Cas d'usage} & \textbf{Avantages économiques} & \textbf{Limites} \\
+% \hline
+% \endfirsthead
+% \multicolumn{5}{c}{\textit{Suite du tableau~\ref{tab:comparatif_llm_final}}} \\
+% \hline
+% \textbf{Modèle} & \textbf{Points forts} & \textbf{Cas d'usage} & \textbf{Avantages économiques} & \textbf{Limites} \\
+% \hline
+% \endhead
+% \hline
+% \multicolumn{5}{r}{\textit{Suite à la page suivante}} \\
+% \endfoot
+% \hline
+% \caption{Comparatif final des modèles selon les critères retenus pour la génération de documents d'architecture technique}\label{tab:comparatif_llm_final}\\
+% \endlastfoot
+
+% \texttt{openai/gpt-5.4-2026-03-05} &
+% \cellitems{
+%     \item[-] raisonnement avancé pour les tâches professionnelles complexes.
+%     \item[-] structured outputs supportés explicitement.
+%     \item[-] function calling supporté.
+%     \item[-] compatibilité MCP documentée.
+%     \item[-] large écosystème d'outils via la Responses API : web search, file search, code interpreter, hosted shell, computer use.
+%     \item[-] fenêtre de contexte de 1\,050\,000 tokens.
+% } &
+% \cellitems{
+%     \item[-] génération de documents d'architecture technique.
+%     \item[-] agents conversationnels avec sorties JSON robustes.
+%     \item[-] orchestration d'outils dans des workflows techniques complexes.
+%     \item[-] cas nécessitant cohérence sur plusieurs tours et intégration API structurée.
+% } &
+% \cellitems{
+%     \item[-] tarification retenue dans LiteLLM : 2.75 \$ / 1M tokens en entrée et 16.50 \$ / 1M tokens en sortie.
+%     \item[-] coût inférieur à \texttt{gpt-5.5}.
+%     \item[-] bon compromis entre qualité, fonctionnalités agentiques et coût.
+% } &
+% \cellitems{
+%     \item[-] plus coûteux que \texttt{gemini-2.5-pro}.
+%     \item[-] multimodalité plus limitée : image en entrée uniquement, sans audio ni vidéo.
+%     \item[-] si la multimodalité documentaire devient centrale, \texttt{gemini-2.5-pro} peut être plus adapté.
+% } \\
+% \hline
+
+% \texttt{vertex\_ai/gemini-2.5-pro} &
+% \cellitems{
+%     \item[-] raisonnement avancé.
+%     \item[-] structured outputs supportés.
+%     \item[-] function calling supporté.
+%     \item[-] très grand contexte.
+%     \item[-] multimodalité étendue : audio, image, vidéo, texte et PDF.
+% } &
+% \cellitems{
+%     \item[-] analyse documentaire multimodale.
+%     \item[-] génération de documents techniques à partir de PDF, images ou autres supports visuels.
+%     \item[-] cas où la diversité des entrées est un besoin central.
+% } &
+% \cellitems{
+%     \item[-] tarification retenue dans LiteLLM : 1.25 \$ / 1M tokens en entrée et 10 \$ / 1M tokens en sortie.
+%     \item[-] modèle le moins cher parmi les principaux candidats comparés ici.
+% } &
+% \cellitems{
+%     \item[-] documentation moins explicite que \texttt{gpt-5.4} sur l'écosystème agentique complet et le support MCP au niveau de la fiche modèle.
+%     \item[-] pour une orchestration outillée fortement structurée, l'avantage pratique revient souvent à \texttt{gpt-5.4}.
+% } \\
+% \hline
+
+% \texttt{claude-\newlinesonnet-4-6} &
+% \cellitems{
+%     \item[-] très bon raisonnement sur contexte long.
+%     \item[-] fort positionnement sur agent planning, long-context reasoning et workflows complexes.
+%     \item[-] bon suivi d'instructions.
+%     \item[-] adapté aux tâches professionnelles longues et multi-étapes.
+% } &
+% \cellitems{
+%     \item[-] assistants métier complexes.
+%     \item[-] génération documentaire nécessitant cohérence, planification et raisonnement approfondi.
+%     \item[-] workflows agentiques longs.
+% } &
+% \cellitems{
+%     \item[-] tarification retenue dans LiteLLM : 3.30 \$ / 1M tokens en entrée et 16.50 \$ / 1M tokens en sortie.
+%     \item[-] reste moins coûteux qu'un modèle premium plus lourd tout en offrant une très forte qualité.
+% } &
+% \cellitems{
+%     \item[-] plus cher que \texttt{gpt-5.4} en entrée et nettement plus cher que \texttt{gemini-2.5-pro}.
+%     \item[-] structured outputs moins explicitement normalisés que chez OpenAI ou Google dans les sources retenues.
+% } \\
+% \hline
+
+% \texttt{openai/gpt-5.5-2026-04-23} &
+% \cellitems{
+%     \item[-] modèle OpenAI plus haut de gamme.
+%     \item[-] structured outputs, function calling et MCP supportés.
+%     \item[-] très bon niveau de raisonnement.
+% } &
+% \cellitems{
+%     \item[-] cas très exigeants où la qualité maximale prime sur le coût.
+%     \item[-] workflows professionnels premium.
+% } &
+% \cellitems{
+%     \item[-] aucun avantage économique majeur dans cette comparaison.
+%     \item[-] pertinent seulement si les tests montrent un gain qualitatif net par rapport à \texttt{gpt-5.4}.
+% } &
+% \cellitems{
+%     \item[-] tarification retenue dans LiteLLM : 5.50 \$ / 1M tokens en entrée et 33 \$ / 1M tokens en sortie.
+%     \item[-] modèle le plus coûteux de la sélection.
+%     \item[-] pas le meilleur compromis qualité / coût.
+% } \\
+% \end{longtable}
+% }
+
+
+\subsubsection*{Justification du choix}
+
+Le modèle GPT-5.4, appartenant à la famille Generative Pre-trained Transformer (GPT), a été retenu pour les raisons suivantes :
+
+\begin{itemize}
+    \item[-] sa capacité à gérer un raisonnement avancé dans des workflows agentiques.
+    \item[-] sa robustesse dans la production de sorties JSON structurées.
+    \item[-] sa fiabilité pour l'orchestration d'appels d'outils dans un agent conversationnel.
+    \item[-] sa compatibilité avec des orchestrations via MCP.
+    \item[-] sa bonne gestion du contexte sur plusieurs tours.
+\end{itemize}
+
+% \begin{itemize}
+%     \item[-] sa capacité à gérer un raisonnement avancé dans des workflows agentiques complexes, notamment pour l'analyse, la structuration et la génération de documents d'architecture technique ;
+%     \item[-] sa robustesse dans la production de sorties JSON structurées, grâce au support explicite des \textit{structured outputs}, ce qui facilite son intégration dans des pipelines applicatifs fiables ;
+%     \item[-] sa fiabilité pour l'orchestration d'appels d'outils dans un agent conversationnel, via le \textit{function calling} et l'intégration d'outils au sein de la \textit{Responses API} ;
+%     \item[-] sa compatibilité avec des orchestrations via MCP, critère important pour l'interopérabilité avec des systèmes agentiques outillés ;
+%     \item[-] sa bonne gestion du contexte sur plusieurs tours, rendue possible par une très grande fenêtre de contexte, adaptée au traitement de documents techniques volumineux ;
+%     \item[-] la richesse de son environnement d'outils, incluant notamment la recherche web, la recherche de fichiers, l'exécution de code et le \textit{computer use}, ce qui renforce son intérêt dans des scénarios techniques avancés ;
+%     \item[-] son bon compromis entre qualité fonctionnelle et coût, dans la mesure où il offre des capacités avancées proches des modèles les plus haut de gamme, tout en restant plus économique que \texttt{gpt-5.5} ;
+%     \item[-] son adéquation avec les besoins du projet, en particulier pour la génération assistée de contenus techniques structurés, cohérents et exploitables dans un cadre professionnel.
+% \end{itemize}
+
+
+\subsubsection*{Comparatif des principaux modèles d'embedding}
+
+Le tableau~\ref{tab:embeddings} compare les principaux modèles d'embedding évalués dans le cadre du projet.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+\textbf{Modèle d'embedding} & \textbf{Taille du vecteur} & \textbf{Caractéristiques} \\
+\hline
+OpenAI \newline text-embedding-3-large & 3072 & Très bonne qualité de représentation sémantique. Adapté à la recherche sémantique, au RAG et à la similarité documentaire. Bon support multilingue et contexte d'entrée étendu. \\
+\hline
+Google Vertex AI \newline text-embedding-005 & 768 & Modèle plus compact, adapté aux usages en anglais et au code. Intéressant pour réduire la taille des vecteurs et les coûts de stockage. \\
+\hline
+\end{tabularx}
+\caption{Comparatif des principaux modèles d'embedding}
+\label{tab:embeddings}
+\end{table}
+
+Le modèle \texttt{text-embedding-3-large} a été retenu pour sa représentation sémantique plus riche, sa bonne qualité pour la recherche sémantique, sa pertinence pour les usages RAG, sa bonne prise en charge du multilingue et sa capacité à traiter des entrées plus longues.
+
+\subsection{POC RAG}
+
+Un \textit{Proof of Concept} (POC) a été réalisé afin d'évaluer la faisabilité d'une approche \textbf{RAG} avant son intégration dans le projet. L'objectif était de vérifier la capacité du système à exploiter des documents internes, à améliorer la pertinence des réponses générées et à identifier les principaux paramètres influençant le comportement du modèle.
+
+\subsubsection*{Démarche mise en œuvre}
+Le POC s'est appuyé sur un ensemble de documents internes au format \textbf{Portable Document Format (PDF)} . Leur contenu a d'abord été extrait, puis découpé en blocs de texte afin de faciliter la recherche de similarité. Chaque bloc a ensuite été transformé en vecteur sémantique (\textit{embedding}) et indexé dans une base vectorielle.
+
+Lorsqu'un utilisateur soumet une question, celle-ci est convertie en vecteur selon la même méthode. Le système recherche alors les blocs les plus proches sémantiquement, les transmet au modèle de langage comme contexte, puis génère une réponse enrichie et contextualisée. L'orchestration de cette chaîne de traitement a été réalisée à l'aide de \textbf{LangChain}.
+
+\subsubsection*{Paramètres évalués}
+Le POC a permis d'évaluer plusieurs paramètres influençant la qualité des réponses, notamment la température et la longueur maximale de génération côté LLM, ainsi que des paramètres propres au RAG comme le nombre de blocs récupérés (\textit{top\_k}), la taille des segments (\textit{chunk\_size}) et leur chevauchement (\textit{overlap}).
+
+\subsubsection*{Résultats et limites}
+Ce POC a permis de valider la faisabilité d'une architecture \textbf{RAG} pour l'exploitation de documents internes. Les résultats obtenus ont confirmé l'intérêt d'un contexte documentaire enrichi pour améliorer la pertinence des réponses. Ils ont également mis en évidence certains points de vigilance, notamment la dépendance à la qualité du découpage documentaire, à la pertinence des passages récupérés et au réglage des paramètres du système.
+
+Cette expérimentation a ainsi constitué une base de validation utile pour orienter l'intégration du RAG dans la solution finale.
+
+\section{Choix technologiques retenus}
+
+Le choix des technologies dans un projet est un élément stratégique qui impacte à la fois la performance, la maintenabilité, l'évolutivité et la pertinence métier. Pour ce projet, les technologies ont été sélectionnées afin de répondre aux exigences d'un système intelligent, modulaire et orienté données, tout en assurant une expérience utilisateur fluide.
+
+\subsection{Back-end et orchestration}
+
+\textbf{FastAPI}
+
+FastAPI est utilisé pour le back-end LLM et l'orchestration des interactions avec les agents LangChain. Il permet de gérer les requêtes des utilisateurs, d'organiser les flux de données et d'intégrer facilement de nouveaux services IA tout en maintenant de hautes performances. La figure~\ref{fig:fastapi} présente le logo de FastAPI.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.5\textwidth]{images/fastapi.png}%
+    }
+    \caption{Logo FastAPI}%
+    \label{fig:fastapi}
+\end{figure}
+
+Utilité : fournit un back-end rapide, évolutif et facilement intégrable avec LangChain.
+
+\textbf{API REST}
+
+Les API REST assurent la communication entre le front-end et les back-ends. Elles garantissent l'échange standardisé de données et l'intégration fluide des services web. Son logo est illustré dans la figure~\ref{fig:rest_api}.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/rest_api.png}%
+    }
+    \caption{Logo API REST}%
+    \label{fig:rest_api}
+\end{figure}
+
+Utilité : assure une interopérabilité fluide entre services et respecte les standards web modernes.
+
+\textbf{MCP}
+
+Le MCP est un standard visant à structurer les interactions entre un agent intelligent et les différentes composantes de son environnement. Il permet de maintenir la continuité du contexte conversationnel sur plusieurs échanges et facilite la coordination des actions entre les modules d'un système basé sur l'IA. La figure~\ref{fig:mcp} illustre le logo du MCP.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/mcp.png}%
+    }
+    \caption{Logo MCP}%
+    \label{fig:mcp}
+\end{figure}
+
+Utilité : structure les interactions multi-tour entre IA et logiciel et garantit la cohérence du contexte conversationnel.
+
+\textbf{LangChain}
+
+LangChain est un framework conçu pour simplifier l'intégration et l'orchestration des LLM. Il fournit notamment des agents intelligents, capables d'invoquer dynamiquement des méthodes métiers grâce aux annotations \textbf{@Tool} et \textbf{@ToolCallback}. La figure~\ref{fig:LangChain} présente son logo.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.5\textwidth]{images/LangChain_Logo.png}%
+    }
+    \caption{Logo LangChain}%
+    \label{fig:LangChain}
+\end{figure}
+
+\textbf{RAG}
+
+Le RAG est une approche qui associe la recherche documentaire à la génération de texte par un modèle de langage, afin de produire des réponses plus précises et ancrées dans un contexte réel. Dans le projet ArchiMaster, cette méthode est utilisée pour interroger et exploiter les documents internes de l'entreprise, assurant ainsi la génération de réponses cohérentes, fiables et contextualisées.
+
+Utilité : améliore la qualité et la précision des informations fournies par le système IA en intégrant les documents internes de l'entreprise.
+
+\subsection{Interface utilisateur}
+
+\textbf{React}
+
+React est utilisé pour construire l'interface utilisateur, incluant le chatbot, le profil et les parcours recommandés. Sa modularité permet de créer des composants réutilisables et de gérer efficacement l'état de l'application. La figure~\ref{fig:React} illustre le logo de React.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/react.png}%
+    }
+    \caption{Logo React}%
+    \label{fig:React}
+\end{figure}
+
+Utilité : permet la création d'interfaces réactives, évolutives et maintenables avec une architecture solide.
+
+\subsection{Stockage et gestion de données}
+
+\textbf{MongoDB}
+
+MongoDB Atlas est une base de données NoSQL orientée documents, adaptée au stockage de données non structurées ou semi-structurées. Dans ce projet, elle a été utilisée à la fois pour stocker les données applicatives et pour indexer les embeddings des documents via \textit{MongoDB Vector Search}.
+
+L'association de \textit{MongoDB Vector Search} et de \textit{MongoDB Search} a également permis de mettre en place une recherche hybride, combinant similarité sémantique et recherche plein texte afin d'améliorer la pertinence des résultats.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/mongodb.png}%
+    }
+    \caption{Logo MongoDB}%
+    \label{fig:mongodb}
+\end{figure}
+
+Utilité : stockage flexible des données et prise en charge de la recherche vectorielle et hybride dans le cadre du système RAG.
+
+\textbf{Docker}
+
+Docker permet de conteneuriser tous les services : MongoDB, back-end FastAPI et front-end React. Il facilite l'exécution et le déploiement des services dans des environnements isolés. La figure~\ref{fig:docker} illustre le logo de Docker.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/docker.png}%
+    }
+    \caption{Logo Docker}%
+    \label{fig:docker}
+\end{figure}
+
+Utilité : simplifie le déploiement et l'exécution des services, en garantissant leur isolation et leur orchestration via une seule commande.
+
+\subsection{Versioning}
+
+\textbf{GitLab}
+
+GitLab est une plateforme complète de gestion du cycle de vie des applications, intégrant le contrôle de version, l'intégration continue (CI) et le déploiement continu (CD). Dans le cadre du projet ArchiMaster, GitLab a été utilisé pour héberger le dépôt du code source, suivre les évolutions du projet, gérer les branches et effectuer les fusions de manière sécurisée et organisée. La figure~\ref{fig:gitlab} présente le logo de GitLab.
+
+\begin{figure}[H]%
+    \center%
+    \setlength{\fboxsep}{5pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fbox{
+    \includegraphics[width=0.25\textwidth]{images/gitlab.png}%
+    }
+    \caption{Logo GitLab}%
+    \label{fig:gitlab}
+\end{figure}
+
+Utilité : assure la gestion centralisée du code, le suivi des versions et l'automatisation des processus d'intégration continue et de déploiement continu (CI/CD).
+
+\section{Conclusion}
+
+Cette étude préliminaire a permis d'établir une base technique solide pour le projet ArchiMaster. L'architecture choisie combine performance, évolutivité et intelligence, grâce à l'orchestration FastAPI et LangGraph, une interface dynamique via React, un stockage persistant et flexible avec MongoDB Atlas et PostgreSQL, ainsi que des composants avancés d'intelligence artificielle pour la génération automatique de livrables d'architecture et l'orchestration intelligente des agents.

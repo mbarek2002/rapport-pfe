@@ -1,0 +1,509 @@
+\section{Sprint 4 : Conception de l'architecture multi-agents}
+
+\subsection{Introduction et objectifs du sprint}
+
+Après la mise en place du pipeline \textbf{RAG} lors du sprint précédent, une nouvelle étape s'est imposée afin de mieux structurer le fonctionnement global de la solution \textbf{ArchiMaster}. En effet, la génération assistée d'un \textbf{DAT} ne se limite pas à la recherche d'information ; elle implique également l'interaction avec l'utilisateur, l'orchestration des traitements, la rédaction du contenu et la production du livrable final.
+
+Dans ce contexte, l'objectif principal de ce sprint a été de concevoir une \textbf{architecture multi-agents} fondée sur \textbf{LangGraph}. Cette architecture vise à répartir les responsabilités entre plusieurs composants spécialisés afin d'améliorer la clarté du processus, la robustesse du système et sa capacité d'évolution.
+
+Plus précisément, ce sprint a permis de définir les composants du cycle de génération du DAT, de structurer leurs interactions dans un graphe d'exécution et d'introduire un mécanisme de coordination fondé sur un état partagé. Cette étape marque le passage d'un pipeline RAG à une architecture plus complète, adaptée à un système conversationnel et documentaire.
+
+\subsection{Sprint Backlog}
+
+\renewcommand{\arraystretch}{1.3}
+
+\begin{longtable}{|p{1.3cm}|p{3.2cm}|p{6.3cm}|p{1.8cm}|p{1.8cm}|}
+\caption{Sprint Backlog du Sprint 4}
+\label{tab:sprint4-backlog} \\
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{ID} & \textbf{Tâche} & \textbf{Description} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+
+\hline
+\multicolumn{5}{r}{\textit{Suite à la page suivante}} \\
+\endfoot
+
+\hline
+\endlastfoot
+
+SB4.1 & Analyse de l'architecture initiale & Étudier les limites du pipeline RAG existant afin d'identifier les besoins d'évolution vers une architecture plus structurée. & Haute & Terminé \\ \hline
+
+SB4.2 & Définition de l'architecture multi-agents & Concevoir une architecture multi-agents adaptée aux objectifs fonctionnels et techniques d'ArchiMaster. & Haute & Terminé \\ \hline
+
+SB4.3 & Identification des composants & Déterminer les composants intelligents et déterministes ainsi que leurs responsabilités respectives dans le système. & Haute & Terminé \\ \hline
+
+SB4.4 & Orchestration avec LangGraph & Concevoir le mécanisme de coordination et de transition entre les nœuds du graphe d'exécution. & Haute & Terminé \\ \hline
+
+SB4.5 & Formalisation du \texttt{DATState} & Définir la structure de l'état partagé utilisée pour conserver le contexte, la progression et les résultats intermédiaires. & Moyenne & Terminé \\ \hline
+
+SB4.6 & Intégration des services externes & Structurer l'intégration conceptuelle de MongoDB, Redis, MCP, PlantUML et Pandoc dans l'architecture. & Moyenne & Terminé \\ \hline
+
+SB4.7 & Production des schémas d'architecture & Réaliser les diagrammes illustrant les composants, les interactions et les flux du système. & Moyenne & Terminé \\ \hline
+
+\end{longtable}
+
+
+
+\subsection{Motivation du choix d'une architecture multi-agents}
+
+La génération assistée d'un \textbf{DAT} constitue un processus complexe, mobilisant plusieurs types de traitements complémentaires. Au-delà de la simple recherche d'information, le système doit être capable de dialoguer avec l'utilisateur, d'interpréter ses besoins, d'exploiter une base documentaire, de structurer les informations collectées, de rédiger un contenu conforme à un format attendu, puis de préparer le livrable final. Regrouper l'ensemble de ces responsabilités dans un composant unique aurait conduit à une architecture monolithique, difficile à contrôler, moins lisible et plus sensible aux erreurs.
+
+Dans le cadre du projet \textbf{ArchiMaster}, le choix d'une architecture multi-agents répond donc à une volonté de \textbf{séparation des responsabilités}. Chaque composant se voit attribuer un rôle précis dans le processus global, ce qui permet de mieux maîtriser les interactions, de réduire les ambiguïtés dans les traitements et d'encadrer plus rigoureusement l'usage du modèle de langage.
+
+Cette approche présente également un intérêt important en matière de robustesse. En distinguant les tâches conversationnelles, les opérations techniques, la rédaction documentaire et la finalisation du livrable, il devient possible de mieux isoler les traitements, de limiter les effets de bord et de faciliter la maintenance du système. Elle offre enfin une meilleure extensibilité, en permettant l'ajout futur de nouveaux outils ou de nouveaux composants sans remettre en cause l'organisation générale de la solution.
+
+\subsection{Vue d'ensemble de l'architecture proposée}
+
+L'architecture retenue dans le cadre de ce sprint repose sur une organisation fondée sur le framework \textbf{LangGraph}, qui permet de modéliser le système sous la forme d'un graphe d'exécution piloté par états. Cette approche offre un cadre adapté à la coordination de plusieurs composants spécialisés, appelés à collaborer dans le processus de construction d'un \textbf{DAT}.
+
+Le fonctionnement global de la solution s'appuie sur cinq composants principaux. Le premier, le \textbf{Superviseur de processus}, pilote la progression générale de la rédaction et détermine la séquence de traitement des différentes parties du document. Le deuxième, l'\textbf{Agent conversationnel d'architecture}, assure l'interaction avec l'utilisateur, interprète ses besoins, collecte les informations nécessaires et décide, si besoin, de recourir à des outils complémentaires. Le troisième, l'\textbf{Exécuteur d'outils}, prend en charge l'exécution des opérations techniques, notamment la recherche documentaire fondée sur le \textbf{RAG} et l'appel à des services externes. Le quatrième, l'\textbf{Agent rédacteur technique}, est responsable de la transformation des informations collectées en contenu structuré et conforme au format attendu du DAT. Enfin, le \textbf{Compilateur documentaire} intervient en fin de processus pour assembler le contenu produit et préparer le livrable final.
+
+Ces composants coopèrent à travers un état partagé, nommé \texttt{DATState}, qui centralise les informations nécessaires au suivi de l'exécution, à la conservation de l'historique conversationnel, au stockage du contenu généré ainsi qu'à la gestion de la progression dans les différentes sections du document. L'architecture s'appuie également sur plusieurs services externes, tels qu'une base documentaire et vectorielle pour la recherche sémantique, un système de cache, ainsi que des outils de génération de diagrammes et d'export documentaire.
+
+Cette organisation permet de distinguer clairement les responsabilités entre raisonnement conversationnel, exécution technique, rédaction documentaire et finalisation du livrable. Elle constitue ainsi une base modulaire, lisible et évolutive pour la mise en œuvre d'un assistant de génération de DAT fondé sur une logique multi-agents.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.95\textwidth]{images/vue_ensemble_architecture_multi_agents.png}
+%     \caption{Vue d'ensemble de l'architecture multi-agents proposée}
+%     \label{fig:vue-ensemble-architecture-multi-agents}
+% \end{figure}
+
+
+\subsection{Répartition de l'intelligence dans le système}
+
+L'un des principes de conception majeurs de l'architecture proposée réside dans une répartition maîtrisée de l'intelligence au sein du système. En effet, tous les composants du graphe ne reposent pas sur un modèle de langage. L'architecture mise en place combine, d'une part, des composants intelligents capables d'interpréter, de reformuler ou de générer du contenu, et, d'autre part, des composants déterministes chargés d'assurer l'orchestration du processus et l'exécution des opérations techniques.
+
+Cette distinction répond à un objectif de \textbf{séparation des responsabilités}. Confier à un unique agent l'ensemble des tâches de dialogue, de recherche, de rédaction, de validation et de finalisation aurait conduit à un comportement difficile à contrôler, avec un risque accru d'incohérences dans le document produit. À l'inverse, la solution retenue consiste à limiter l'usage du modèle de langage aux étapes où sa valeur ajoutée est réellement nécessaire, tout en conservant une logique déterministe pour les traitements structurels et techniques.
+
+Dans cette architecture, l'intelligence portée par un \textbf{LLM} est concentrée dans deux composants. Le premier est l'\textbf{Agent conversationnel d'architecture}, chargé d'interagir avec l'utilisateur, de comprendre ses besoins, de raisonner sur les informations manquantes et de décider des actions à entreprendre. Le second est l'\textbf{Agent rédacteur technique}, dont le rôle consiste à transformer les informations collectées en un contenu rédigé, structuré et conforme au format attendu pour le DAT.
+
+Les autres composants du système adoptent un comportement déterministe. Le \textbf{Superviseur de processus} gère la progression dans les différentes parties du document, l'\textbf{Exécuteur d'outils} prend en charge l'appel aux services techniques tels que la recherche documentaire ou la génération de ressources externes, tandis que le \textbf{Compilateur documentaire} assure la finalisation du livrable. Cette organisation permet ainsi de combiner la souplesse du raisonnement assisté par LLM avec la fiabilité d'une orchestration contrôlée.
+
+\subsubsection*{Composants intelligents}
+
+\paragraph{Agent conversationnel d'architecture}
+
+L'Agent conversationnel d'architecture constitue le principal point d'interaction entre le système et l'utilisateur. Son rôle est d'accompagner l'architecte dans la collecte progressive des informations nécessaires à la construction du DAT. Pour cela, il analyse les échanges, identifie les éléments déjà fournis, détermine les informations encore manquantes et guide la conversation de manière structurée.
+
+Ce composant repose sur une logique de type \textit{ReAct} (\textit{Reasoning and Acting}), qui lui permet de raisonner sur le contexte courant avant de décider de l'action à entreprendre. Selon les besoins, il peut poursuivre le dialogue avec l'utilisateur, demander l'exécution d'un outil de recherche documentaire, ou déclencher la mise à jour du contenu du DAT. Il joue ainsi un rôle central dans l'interprétation des besoins métier et dans le pilotage des actions à réaliser.
+
+L'Agent conversationnel d'architecture est également responsable de la cohérence des échanges. Il adapte ses questions en fonction des données déjà collectées, évite les redondances et oriente le dialogue selon le type de projet traité. Cette approche permet d'améliorer la qualité de l'accompagnement proposé à l'utilisateur tout en garantissant une collecte plus pertinente et plus efficace des informations nécessaires à la rédaction du document.
+
+\paragraph{Agent rédacteur technique}
+
+L'Agent rédacteur technique est un composant spécialisé dans la production du contenu documentaire. Contrairement à l'agent conversationnel, il n'interagit pas directement avec l'utilisateur. Son rôle consiste à recevoir des informations structurées ou semi-structurées, puis à les transformer en une section rédigée du DAT conforme aux exigences de forme et de contenu définies pour le projet.
+
+Ce composant repose également sur un modèle de langage, mais avec un objectif strictement limité à la rédaction technique. Il applique des consignes de formatage précises, respecte le modèle documentaire attendu et génère un contenu homogène d'une section à l'autre. Selon la nature de la section traitée, il peut également produire du code \textit{PlantUML} destiné à la génération de diagrammes techniques.
+
+La présence d'un agent dédié à la rédaction permet de séparer clairement la phase de dialogue de la phase de production documentaire. Cette distinction réduit le risque qu'un même composant altère simultanément la logique conversationnelle et la structure du document final. Elle contribue ainsi à améliorer la qualité rédactionnelle, la stabilité globale du système et la maîtrise de la forme finale du DAT.
+
+
+\subsubsection*{Composants déterministes}
+
+\paragraph{Superviseur de processus}
+
+Le Superviseur de processus assure l'orchestration générale du cycle de rédaction du DAT. Contrairement aux composants intelligents, il ne repose pas sur un modèle de langage, mais sur une logique déterministe fondée sur l'état courant du système. Son rôle principal consiste à analyser l'avancement de la génération du document et à orienter le flux d'exécution vers le composant approprié.
+
+Ce composant intervient notamment pour déterminer la section à traiter, faire progresser le curseur de rédaction lorsqu'une partie du document est validée, et décider du passage à l'étape de finalisation lorsque l'ensemble des informations requises a été collecté. Il joue ainsi un rôle central dans la structuration du processus global, en garantissant un enchaînement cohérent des étapes et en évitant les dérives liées à une navigation non contrôlée dans le graphe.
+
+L'utilisation d'un superviseur déterministe permet de conserver une maîtrise stricte de la progression documentaire. Cette approche renforce la stabilité de l'architecture et facilite la maintenance du système en séparant clairement les décisions de routage des traitements faisant intervenir un modèle de langage.
+
+\paragraph{Exécuteur d'outils}
+
+L'Exécuteur d'outils est chargé de prendre en charge l'ensemble des opérations techniques déclenchées par les composants intelligents. Il agit comme une couche d'exécution intermédiaire entre le raisonnement porté par les agents LLM et les services techniques mobilisés par le système. Son fonctionnement est déterministe : il reçoit une demande d'action, identifie l'outil correspondant, exécute l'opération attendue, puis retourne le résultat brut au composant demandeur.
+
+Dans le cadre du projet ArchiMaster, ce composant intervient notamment pour réaliser des recherches documentaires au sein de la base de connaissances, accéder aux mécanismes de recherche hybride, ou encore appeler des services externes via le protocole MCP. Il permet ainsi de centraliser les interactions techniques dans un composant unique, sans exposer directement les agents conversationnels aux détails d'implémentation des outils utilisés.
+
+Cette séparation présente plusieurs avantages. D'une part, elle simplifie le comportement des agents intelligents, qui peuvent se concentrer sur l'analyse et la génération. D'autre part, elle améliore la robustesse du système en isolant les appels techniques dans un composant spécialisé, plus simple à contrôler, à journaliser et à faire évoluer.
+
+\paragraph{Compilateur documentaire}
+
+Le Compilateur documentaire intervient en fin de processus pour produire le livrable final à partir des contenus rédigés au fil de la conversation. Son rôle consiste à rassembler les différentes sections générées, à consolider le contenu du DAT, puis à déclencher, si nécessaire, les mécanismes de conversion documentaire vers le format de sortie attendu.
+
+Ce composant constitue le dernier maillon de la chaîne de traitement. Il permet de transformer un ensemble de sections progressivement construites en un document exploitable, cohérent et prêt à être partagé. Dans l'architecture proposée, il s'appuie sur une logique déterministe de finalisation, ce qui garantit une production plus stable du résultat final.
+
+L'existence d'un compilateur dédié permet de distinguer clairement la phase de génération progressive du contenu de celle de l'assemblage final. Cette organisation favorise une meilleure lisibilité de l'architecture et contribue à la structuration globale du processus documentaire.
+
+
+\subsection{Orchestration du graphe avec LangGraph}
+
+L'orchestration de l'architecture proposée repose sur le framework \textbf{LangGraph}, qui permet de modéliser le système sous la forme d'un graphe d'exécution structuré. Cette approche offre un cadre adapté à la coordination de plusieurs composants spécialisés, en organisant leur collaboration selon une logique de machine à états. Chaque composant y correspond à un nœud du graphe, tandis que les transitions entre nœuds dépendent de l'état courant du système et des résultats produits à chaque étape.
+
+Le fonctionnement global suit un cycle progressif. Le traitement débute par l'intervention du \textbf{Superviseur de processus}, qui détermine le contexte courant et oriente l'exécution vers l'\textbf{Agent conversationnel d'architecture}. Ce dernier analyse la demande utilisateur, formule une réponse ou décide, selon le besoin, de déclencher une action complémentaire. Lorsqu'une recherche documentaire ou une opération technique est nécessaire, le flux est redirigé vers l'\textbf{Exécuteur d'outils}. Si l'objectif est de mettre à jour le contenu du document, la sortie est transmise à l'\textbf{Agent rédacteur technique}, chargé de produire une section correctement structurée du DAT.
+
+L'intérêt principal de LangGraph réside dans la possibilité de définir des \textbf{transitions conditionnelles} entre les différents composants. Le chemin suivi dans le graphe n'est donc pas figé, mais dépend de la situation rencontrée. Par exemple, après l'exécution d'un outil, le système peut soit retourner vers l'agent conversationnel pour poursuivre l'échange avec l'utilisateur, soit transmettre les données à l'agent rédacteur pour produire ou mettre à jour le contenu documentaire. De même, lorsqu'une section est considérée comme suffisamment renseignée et validée, le flux revient au superviseur afin de faire progresser la rédaction vers l'étape suivante.
+
+Cette logique d'orchestration permet de mettre en place un cycle de traitement itératif, où les différentes responsabilités sont réparties entre composants spécialisés tout en restant coordonnées dans un cadre d'exécution unique. Elle constitue un élément central de l'architecture, car elle garantit la cohérence des enchaînements, la traçabilité de la progression et la maîtrise du passage entre interaction utilisateur, exécution technique et production documentaire.
+
+% Insérer ici le diagramme de State Machine et Flux LangGraph
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{images/langgraph_state_machine.png}
+%     \caption{Orchestration du graphe avec LangGraph}
+%     \label{fig:langgraph-orchestration}
+% \end{figure}
+
+% @startuml
+% skinparam roundCorner 15
+% skinparam ArrowColor #2c3e50
+% skinparam state {
+%   BackgroundColor #ecf0f1
+%   BorderColor #34495e
+% }
+
+% state "Superviseur de processus" as Router
+% state "Agent conversationnel\nd'architecture" as Agent
+% state "Exécuteur d'outils" as Tools
+% state "Agent rédacteur\ntechnique" as Writer
+% state "Compilateur\ndocumentaire" as Compiler
+
+% [*] --> Router : début du traitement
+
+% Router --> Agent : définir le contexte courant
+% Router --> Compiler : document finalisé
+
+% Agent --> Tools : appel d'un outil
+% Agent --> [*] : réponse prête\nou attente utilisateur
+
+% Tools --> Agent : retour d'information
+% Tools --> Writer : mise à jour du DAT
+% Tools --> Router : section validée
+
+% Writer --> Agent : poursuivre l'échange
+% Writer --> Router : retour après rédaction
+
+% Compiler --> [*] : génération du livrable final
+% @enduml
+
+
+
+\subsection{Gestion de l'état partagé et intégration des services externes}
+
+\subsubsection*{Gestion de l'état partagé}
+
+Le bon fonctionnement de l'architecture multi-agents repose sur l'existence d'un état partagé permettant de conserver et de transmettre les informations utiles entre les différents composants du graphe. Dans la solution proposée, ce rôle est assuré par une structure de données centrale nommée \texttt{DATState}. Cette mémoire commune constitue un élément essentiel de l'orchestration, car elle garantit la continuité du traitement tout au long du cycle de génération du DAT.
+
+Le \texttt{DATState} centralise plusieurs catégories d'informations nécessaires au pilotage du système. Il conserve notamment l'historique des échanges avec l'utilisateur, le contenu déjà rédigé du document, l'identification de la section en cours de traitement, ainsi que les résultats intermédiaires produits par les outils ou les composants intelligents. Cette organisation permet à chaque nœud du graphe d'accéder à un contexte cohérent et actualisé au moment de son exécution.
+
+L'utilisation d'un état partagé présente plusieurs avantages. Elle permet tout d'abord d'assurer la cohérence entre les différentes étapes du processus, en évitant la perte d'information lors des transitions entre composants. Elle facilite également le suivi de la progression documentaire, puisque le superviseur peut s'appuyer sur cet état pour déterminer les parties validées, celles restant à compléter, ainsi que le moment opportun pour déclencher la finalisation du livrable. Enfin, elle contribue à la robustesse globale du système en offrant une base commune sur laquelle s'appuient aussi bien les composants intelligents que les composants déterministes.
+
+Ainsi, le \texttt{DATState} joue un rôle de mémoire de travail partagée, indispensable à la coordination de l'ensemble de l'architecture. Il permet de relier de manière cohérente interaction utilisateur, collecte d'information, rédaction documentaire et progression du workflow dans un cadre unifié.
+
+\subsubsection*{Services externes intégrés}
+
+L'architecture mise en place ne se limite pas aux composants internes du graphe LangGraph. Elle s'appuie également sur plusieurs services externes qui enrichissent les capacités du système et prennent en charge certaines fonctions spécialisées. Ces services interviennent principalement dans les opérations de recherche documentaire, d'optimisation des accès, de génération de diagrammes techniques et de production du livrable final.
+
+Parmi ces services, \textbf{MongoDB} occupe un rôle central dans la mise en œuvre du mécanisme de \textbf{Recherche Augmentée par Génération (RAG)}. La base est utilisée pour stocker et interroger les contenus documentaires indexés, permettant ainsi d'effectuer des recherches hybrides fondées à la fois sur la similarité sémantique et sur des critères plus classiques de recherche textuelle. Cette capacité permet au système de mobiliser des références internes pertinentes afin d'appuyer les recommandations ou les décisions de rédaction.
+
+Un mécanisme de cache, fondé sur \textbf{Redis}, peut également être mobilisé afin d'optimiser certaines opérations répétitives, notamment lors des recherches ou des appels techniques récurrents. Son rôle est d'améliorer les performances globales du système en réduisant les temps d'accès aux informations déjà calculées ou récemment utilisées.
+
+L'architecture intègre en outre un point d'accès vers des outils externes via le protocole \textbf{MCP} (\textit{Model Context Protocol}). Cette couche permet de déléguer certaines tâches spécialisées à des services dédiés, tels que la génération de diagrammes à partir de code \textit{PlantUML} ou encore la conversion du contenu Markdown vers un format documentaire exploitable, par exemple au format Word via \textbf{Pandoc}. Cette externalisation permet de limiter la complexité embarquée dans le backend principal, tout en maintenant une bonne modularité du système.
+
+L'intégration de ces services externes renforce ainsi les capacités fonctionnelles de la solution tout en respectant le principe de séparation des responsabilités. Les composants du graphe restent focalisés sur leur rôle d'orchestration, de raisonnement ou de rédaction, tandis que les services spécialisés prennent en charge les traitements techniques complémentaires nécessaires à la production du DAT.
+
+% Insérer ici le diagramme de couplage mémoire / services externes
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{images/couplage_etat_services_externes.png}
+%     \caption{Couplage de l'état partagé et des services externes dans l'architecture}
+%     \label{fig:etat-services-externes}
+% \end{figure}
+
+
+% @startuml
+% left to right direction
+% skinparam componentStyle rectangle
+% skinparam packageStyle rectangle
+% skinparam shadowing false
+
+% package "LangGraph - Architecture interne" {
+%   database "DATState\n(Mémoire partagée)" as Memory
+
+%   component "Agent conversationnel\nd'architecture" as Agent
+%   component "Exécuteur d'outils" as Tools
+%   component "Agent rédacteur\ntechnique" as Writer
+%   component "Superviseur de processus" as Router
+% }
+
+% package "Services externes" {
+%   database "MongoDB\n(RAG / recherche hybride)" as DB
+%   database "Redis\n(Cache)" as Cache
+%   component "MCP" as MCP
+%   component "PlantUML" as PUML
+%   component "Pandoc" as Pandoc
+% }
+
+% Agent ..> Memory : lecture / écriture
+% Writer ..> Memory : sauvegarde contenu
+% Router ..> Memory : suivi de progression
+% Tools ..> Memory : résultats intermédiaires
+
+% Tools --> DB : recherche documentaire
+% Tools --> Cache : cache
+% Tools --> MCP : requêtes distantes
+% MCP --> PUML : génération diagrammes
+% MCP --> Pandoc : export documentaire
+% @enduml
+
+
+
+\subsection{Apports de l'architecture proposée}
+
+L'architecture conçue au cours de ce sprint apporte plusieurs bénéfices structurants pour la solution \textbf{ArchiMaster}. Le premier apport réside dans la \textbf{séparation claire des responsabilités} entre les différents composants du système. En distinguant les tâches de supervision, de dialogue, d'exécution technique, de rédaction documentaire et de compilation finale, l'architecture devient plus lisible, plus modulaire et plus facile à faire évoluer.
+
+Cette organisation améliore également la \textbf{maîtrise de l'usage du modèle de langage}. Plutôt que de confier l'ensemble du processus à un agent unique, les capacités du LLM sont limitées aux tâches pour lesquelles elles apportent une réelle valeur ajoutée, à savoir l'interaction avec l'utilisateur et la rédaction technique. Les opérations d'orchestration, d'exécution d'outils et de finalisation documentaire restent quant à elles déterministes, ce qui réduit le risque d'incohérences et améliore la stabilité globale du système.
+
+Un autre apport important concerne la \textbf{robustesse du processus de génération}. Grâce à l'utilisation d'un graphe LangGraph piloté par un état partagé, le système conserve une trace cohérente de l'avancement de la rédaction, des informations déjà collectées et des résultats intermédiaires. Cette continuité facilite les transitions entre les composants et permet de mieux contrôler la progression documentaire.
+
+L'architecture proposée favorise en outre une meilleure \textbf{maintenabilité}. Chaque composant étant spécialisé, il peut être modifié, enrichi ou remplacé avec un impact limité sur le reste du système. Cette modularité facilite les évolutions futures, qu'il s'agisse d'intégrer de nouveaux outils, d'ajouter des règles métier supplémentaires ou d'étendre les capacités de génération documentaire.
+
+Enfin, cette architecture renforce l'\textbf{extensibilité} de la solution. L'intégration de services externes tels que le moteur RAG, les outils exposés via MCP, ou encore les mécanismes de génération de diagrammes et d'export documentaire, montre que le système peut être enrichi progressivement sans remettre en cause son organisation de base. Cette capacité d'évolution constitue un atout important pour une solution destinée à accompagner des usages d'architecture technique dans un contexte professionnel.
+
+\subsection{Résultats du sprint}
+
+Ce sprint a permis de franchir une étape importante dans la structuration de la solution \textbf{ArchiMaster}. Le principal résultat obtenu réside dans la conception d'une architecture multi-agents fondée sur \textbf{LangGraph}, capable d'organiser de manière cohérente les différentes fonctions nécessaires à la génération assistée d'un \textbf{DAT}.
+
+À l'issue de ce sprint, les rôles des composants du système ont été clairement définis. Deux composants intelligents ont été identifiés pour prendre en charge respectivement l'interaction avec l'utilisateur et la rédaction technique, tandis que les fonctions d'orchestration, d'exécution technique et de finalisation documentaire ont été confiées à des composants déterministes. Cette répartition a permis de mieux formaliser la logique de fonctionnement globale et de clarifier les responsabilités de chaque partie de l'architecture.
+
+Le sprint a également abouti à la définition du mécanisme d'orchestration du graphe, en s'appuyant sur une logique de transitions conditionnelles entre nœuds. Le rôle central de l'état partagé \texttt{DATState} a été établi pour assurer la continuité du traitement, la conservation du contexte et le suivi de la progression dans les différentes sections du document. En parallèle, l'intégration des services externes nécessaires à la recherche documentaire, à la génération de diagrammes et à l'export du livrable a été structurée dans l'architecture globale.
+
+En définitive, ce sprint a fourni une base architecturale solide pour la suite du projet. Il a permis de transformer une logique initiale de génération augmentée en une solution plus complète, plus modulaire et mieux adaptée à un usage conversationnel et documentaire. Les choix réalisés au cours de cette étape préparent ainsi la phase suivante de mise en œuvre, de test et de validation du système.
+
+\subsection{Livrables du sprint}
+\begin{itemize}
+    \item[-] architecture multi-agents fondée sur LangGraph ;
+    \item[-] définition des composants intelligents et déterministes ;
+    \item[-] modélisation des flux d'orchestration ;
+    \item[-] structuration de l'état partagé \texttt{DATState} ;
+    \item[-] schémas d'architecture et d'intégration des services externes ;
+    \item[-] organisation générale du processus de génération du DAT.
+\end{itemize}
+
+\subsection{Difficultés rencontrées}
+
+La principale difficulté rencontrée au cours de ce sprint a concerné la définition d'une architecture modulaire, capable de répartir les responsabilités entre plusieurs composants tout en conservant un fonctionnement global cohérent. Le passage d'une logique de pipeline relativement linéaire à une orchestration fondée sur un graphe d'exécution a nécessité une réflexion approfondie sur les rôles de chaque nœud et sur les conditions de transition entre eux.
+
+Une autre difficulté importante a porté sur la séparation entre les tâches relevant du modèle de langage et celles devant rester déterministes. Il a fallu identifier avec précision les traitements nécessitant un raisonnement souple, comme l'interaction avec l'utilisateur ou la rédaction technique, et distinguer ces traitements des opérations de supervision, d'appel d'outils ou de compilation documentaire. Cette répartition était essentielle pour éviter une architecture trop dépendante du LLM et garantir un meilleur contrôle du système.
+
+La gestion de l'état partagé a également constitué un point sensible. La définition du \texttt{DATState} devait permettre de conserver suffisamment d'informations pour maintenir la continuité du traitement, sans pour autant introduire une complexité excessive dans la circulation des données entre composants. De plus, l'intégration conceptuelle des services externes, tels que MongoDB, Redis, MCP, PlantUML et Pandoc, a demandé une formalisation rigoureuse afin de préserver la lisibilité de l'architecture globale.
+
+\subsection{Bilan du sprint}
+
+Ce sprint a joué un rôle central dans la maturation de la solution \textbf{ArchiMaster}. Il a permis de poser les bases d'une architecture hybride combinant composants intelligents et composants déterministes, organisée autour d'un graphe d'exécution structuré. Grâce à cette étape, le projet a évolué d'une logique centrée sur la recherche augmentée vers une solution plus complète, capable de gérer de manière coordonnée l'interaction utilisateur, la rédaction documentaire et la finalisation du livrable.
+
+Au-delà de la définition des composants, ce sprint a surtout permis de clarifier la logique de fonctionnement globale du système et de formaliser les interactions entre ses différentes parties. Il constitue ainsi une étape décisive pour la suite du projet, en préparant le terrain pour les phases de mise en œuvre technique, d'intégration et de validation expérimentale.
+
+
+% @startuml
+% skinparam backgroundColor #FEFEFE
+% skinparam state {
+%   BackgroundColor<<deterministic>> #E8F5E9
+%   BorderColor<<deterministic>> #2E7D32
+%   BackgroundColor<<llm>> #E3F2FD
+%   BorderColor<<llm>> #1565C0
+%   BackgroundColor<<end>> #FFF3E0
+%   BorderColor<<end>> #E65100
+% }
+
+% title Architecture Multi-Agents Hybride — StateGraph LangGraph
+
+% state "router_node" as ROUTER <<deterministic>> {
+%   ROUTER : **Superviseur déterministe**
+%   ROUTER : - Initialise la 1ère section
+%   ROUTER : - Avance à la section suivante
+%   ROUTER : - Skip conditionnel (Existant/Migration)
+%   ROUTER : - Détecte FINISH_SECTION
+% }
+
+% state "react_agent_node" as AGENT <<llm>> {
+%   AGENT : **Agent ReAct (LLM 1)**
+%   AGENT : - Pose des questions à l'architecte
+%   AGENT : - Appelle search_rag / update_dat_context
+%   AGENT : - Appelle validate_current_section
+%   AGENT : - Utilise outils MCP (Word, Image)
+% }
+
+% state "tools_executor_node" as TOOLS <<deterministic>> {
+%   TOOLS : **Exécuteur d'outils**
+%   TOOLS : - Exécute les tool_calls du LLM
+%   TOOLS : - Timeout + retry par outil
+%   TOOLS : - Validation métier (champs, cohérence)
+%   TOOLS : - Génère section_summary si validé
+% }
+
+% state "markdown_writer_node" as WRITER <<llm>> {
+%   WRITER : **Rédacteur technique (LLM 2)**
+%   WRITER : - JSON → Markdown professionnel
+%   WRITER : - Génère diagrammes PlantUML
+%   WRITER : - tool_choice forcé (JSON strict)
+% }
+
+% state "compiler_node" as COMPILER <<deterministic>> {
+%   COMPILER : **Compilateur documentaire**
+%   COMPILER : - Assemble markdown_sections dans l'ordre
+%   COMPILER : - Injecte les diagrammes PlantUML
+%   COMPILER : - Produit final_markdown
+% }
+
+% state "END" as END <<end>>
+
+% [*] --> ROUTER : **entry_point**
+
+% ROUTER --> AGENT : route_after_router()\n[current_section ≠ FINISH]
+% ROUTER --> COMPILER : route_after_router()\n[current_section = FINISH]
+% ROUTER --> END : [_should_stop() = true]
+
+% AGENT --> TOOLS : route_after_agent()\n[tool_calls détectés]
+% AGENT --> END : route_after_agent()\n[pas de tool_calls\n→ attend réponse utilisateur]
+
+% TOOLS --> WRITER : route_after_tools()\n[update_dat_context appelé]
+% TOOLS --> ROUTER : route_after_tools()\n[validate OK]
+% TOOLS --> AGENT : route_after_tools()\n[search_rag ou validate KO]
+
+% WRITER --> ROUTER : route_after_writer()\n[section_validated = true]
+% WRITER --> AGENT : route_after_writer()\n[section_validated = false]
+% WRITER --> END : [_should_stop() = true]
+
+% COMPILER --> END
+
+% legend right
+%   |= Couleur |= Type |
+%   | <back:#E8F5E9>   </back> | Nœud déterministe (Python pur) |
+%   | <back:#E3F2FD>   </back> | Nœud intelligent (appel LLM) |
+%   | <back:#FFF3E0>   </back> | Fin du cycle (attend user) |
+% endlegend
+
+% @enduml
+
+
+
+% @startuml
+% skinparam backgroundColor #FEFEFE
+% skinparam participantPadding 10
+% skinparam sequenceMessageAlign center
+
+% title Diagramme de Séquence — Tour complet de génération DAT
+
+% actor "Architecte\n(Utilisateur)" as USER
+% participant "API FastAPI\n/api/dat/sessions/{id}/chat" as API
+% box "StateGraph LangGraph" #F5F5F5
+%   participant "Router Node\n(Déterministe)" as ROUTER #E8F5E9
+%   participant "ReAct Agent\n(LLM 1)" as AGENT #E3F2FD
+%   participant "Tools Executor\n(Déterministe)" as TOOLS #E8F5E9
+%   participant "Markdown Writer\n(LLM 2)" as WRITER #E3F2FD
+%   participant "Compiler Node\n(Déterministe)" as COMPILER #E8F5E9
+% end box
+% database "MongoDB\n(dat_content)" as MONGO
+% database "RAG\n(Vector Search)" as RAG
+
+% == Phase 1 : Initialisation (1er message) ==
+
+% USER -> API : POST "Bonjour, je veux créer un DAT\npour NeoBank, API bancaire sur K8s"
+% API -> ROUTER : invoke(state, message)
+% activate ROUTER
+% ROUTER -> ROUTER : current_section = null\n→ initialise "ContexteSection"
+% ROUTER --> AGENT : next_step = react_agent_node\nagent_directive = "Démarre la collecte..."
+% deactivate ROUTER
+
+% activate AGENT
+% AGENT -> AGENT : build_compact_dat_context()\nget_system_prompt(ContexteSection, {})
+% note right of AGENT
+%   Le LLM détecte des informations
+%   dans le message utilisateur :
+%   nom=NeoBank, infra=K8s
+%   → Appelle update_dat_context
+% end note
+% AGENT --> TOOLS : tool_calls: [update_dat_context(\n  target="ContexteSection",\n  data={"nom_application":"NeoBank",\n        "infrastructure_cible":"Kubernetes"})]
+% deactivate AGENT
+
+% activate TOOLS
+% TOOLS -> TOOLS : Parse JSON, merge dans dat_content
+% TOOLS -> MONGO : Sauvegarde dat_content (checkpoint)
+% TOOLS --> WRITER : next_step = markdown_writer_node\n(update_dat_context détecté)
+% deactivate TOOLS
+
+% activate WRITER
+% WRITER -> WRITER : Charge SECTION_TEMPLATES["ContexteSection"]\nConstruit prompt avec données JSON
+% WRITER -> WRITER : LLM 2 invoqué avec tool_choice forcé\n→ save_markdown_artifact(markdown, plantuml)
+% WRITER --> AGENT : section_validated=false\nnext_step = react_agent_node
+% deactivate WRITER
+
+% activate AGENT
+% AGENT --> USER : "Merci ! NeoBank sur Kubernetes, noté.\nQuel est le type de projet ?\n(Nouveau / Migration / Évolution)"
+% deactivate AGENT
+
+% == Phase 2 : Collecte + Validation ==
+
+% USER -> API : "C'est un nouveau projet"
+% API -> ROUTER : invoke(state, message)
+% activate ROUTER
+% ROUTER --> AGENT : next_step = react_agent_node\n(section pas encore validée)
+% deactivate ROUTER
+
+% activate AGENT
+% AGENT -> AGENT : Détecte type_projet = "Nouveau"\n→ Sauvegarde + Validation
+% AGENT --> TOOLS : tool_calls: [\n  update_dat_context(ContexteSection,\n    {"type_projet":"Nouveau"}),\n  validate_current_section()]
+% deactivate AGENT
+
+% activate TOOLS
+% TOOLS -> TOOLS : 1. Merge type_projet dans dat_content
+% TOOLS -> TOOLS : 2. validate_section_data("ContexteSection")\n   missing=["role_fonctionnel"] → KO
+% TOOLS --> AGENT : section_validated=false\n"champs manquants: role_fonctionnel"
+% deactivate TOOLS
+
+% activate AGENT
+% AGENT --> USER : "Parfait, nouveau projet noté.\nPourriez-vous me décrire brièvement\nle rôle fonctionnel de NeoBank ?"
+% deactivate AGENT
+
+% == Phase 3 : Complétion + Transition ==
+
+% USER -> API : "Plateforme bancaire digitale\npour clients retail et PME"
+% API -> ROUTER : invoke(state, message)
+% ROUTER --> AGENT : next_step = react_agent_node
+
+% activate AGENT
+% AGENT --> TOOLS : tool_calls: [\n  update_dat_context(ContexteSection,\n    {"role_fonctionnel":"Plateforme bancaire..."}),\n  validate_current_section()]
+% deactivate AGENT
+
+% activate TOOLS
+% TOOLS -> TOOLS : validate_section_data → OK ✓\nmissing=[], coherence=[]
+% TOOLS -> TOOLS : create_section_summary("ContexteSection", data)
+% TOOLS --> ROUTER : section_validated=true\nnext_step = router_node
+% deactivate TOOLS
+
+% activate ROUTER
+% ROUTER -> ROUTER : current_index++ \n→ next = "ArchitectureFonctionnelleSection"\n(skip Existant & Migration car type=Nouveau)
+% ROUTER --> AGENT : current_section = "ArchitectureFonctionnelleSection"\nagent_directive = "Tu passes à la section..."
+% deactivate ROUTER
+
+% activate AGENT
+% AGENT -> RAG : search_rag("acteurs architecture\nAPI bancaire microservices")
+% RAG --> AGENT : Chunks: [Architecture Neobanque...]\n[Acteurs système e-commerce...]
+% AGENT --> USER : "Section suivante : l'architecture fonctionnelle.\nD'après nos documents de référence, les projets\nsimilaires identifient ces acteurs :\n- Client Mobile, Admin, Système anti-fraude...\nEst-ce applicable à NeoBank ?"
+% deactivate AGENT
+
+% == Phase N : Compilation finale ==
+
+% USER -> API : (... après toutes les sections validées ...)
+% API -> ROUTER : invoke(state, message)
+% activate ROUTER
+% ROUTER -> ROUTER : current_section = FINISH_SECTION
+% ROUTER --> COMPILER : next_step = compiler_node
+% deactivate ROUTER
+
+% activate COMPILER
+% COMPILER -> COMPILER : Assemble markdown_sections\ndans SECTION_ORDER
+% COMPILER -> COMPILER : Injecte diagrams[]\ndans placeholders ![...](id)
+% COMPILER --> API : final_markdown = "# DAT\n## A. Contexte..."
+% deactivate COMPILER
+
+% API --> USER : DAT complet (Markdown)\n+ lien téléchargement Word (.docx)
+
+% @enduml
